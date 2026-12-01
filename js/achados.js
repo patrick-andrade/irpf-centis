@@ -40,7 +40,8 @@ export function fatosAchados({ aliquota, composicao, ano }) {
     .map((r) => ({ ...r, pos: posicaoLupa(r.bin_code) }))
     .sort((a, b) => a.pos - b.pos);
   const comp = composicao
-    .filter((r) => r.year === ano && r.bin_code >= PRIMEIRO_CENTIL_COMPOSICAO)
+    // Grupo com composição incompleta (parcelas nulas no JSON) não é desenhado.
+    .filter((r) => r.year === ano && r.bin_code >= PRIMEIRO_CENTIL_COMPOSICAO && TIPOS_RENDA.every((t) => Number.isFinite(r[t])))
     .map((r) => ({ ...r, pos: posicaoLupa(r.bin_code) }))
     .sort((a, b) => a.pos - b.pos);
   const grupo = (linhas, codigo) => linhas.find((r) => r.bin_code === codigo) ?? null;

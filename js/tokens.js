@@ -20,16 +20,17 @@ export const cores = Object.freeze({
 });
 
 // Página inicial (js/achados.js): cinza-ardósia para o contexto e verde para o
-// que é notícia. Tinta e cinzas acompanham styles/site.scss. As camadas claras
-// ficam abaixo de 3:1 contra o branco de propósito, em segundo plano, e cada
-// uma é nomeada no gráfico ou no texto.
+// que é notícia. Tinta e cinzas acompanham styles/site.scss. A linha de
+// contexto (a subida da alíquota) é dado: fica acima de 3:1 (WCAG 1.4.11). As
+// camadas claras da composição ficam abaixo de 3:1, em segundo plano, cada uma
+// nomeada no gráfico ou na nota e separada das vizinhas pela fronteira escura.
 export const achados = Object.freeze({
   tinta: "#1C2126",
   textoSuave: "#4F5A63",
   grade: "#DCE0E3",
   referencia: "#7A858E",
   fundo: "#FFFFFF",
-  contexto: "#AEB6BD",
+  contexto: "#7A858E",
   destaque: "#0B6B4F",
   tributavel: "#D9DEE1",
   exclusiva: "#B6BEC4",

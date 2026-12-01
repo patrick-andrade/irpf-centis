@@ -40,20 +40,25 @@ composicao_por_grupo <- function(income_components, geo = "BR", ranking = "RB4")
     dplyr::mutate(tipo = tipo_renda_achado(.data$component_id, .data$component_group)) |>
     dplyr::filter(!is.na(.data$tipo)) |>
     dplyr::group_by(.data$year, .data$bin_code, .data$tipo) |>
-    dplyr::summarise(valor = sum(.data$value_real, na.rm = TRUE), .groups = "drop") |>
-    dplyr::group_by(.data$year, .data$bin_code) |>
-    dplyr::mutate(total = sum(.data$valor)) |>
-    dplyr::ungroup() |>
-    # Grupos sem renda declarada no conceito (os primeiros centis) não têm
-    # composição: a parcela seria 0/0.
-    dplyr::filter(.data$total > 0) |>
-    dplyr::mutate(parcela = .data$valor / .data$total)
+    # Ausência preservada: um tipo sem nenhum valor conhecido fica NA, não 0.
+    dplyr::summarise(valor = sum_known_values(.data$value_real), .groups = "drop")
 
-  largo <- tidyr::pivot_wider(
-    base[, c("year", "bin_code", "tipo", "parcela")],
-    names_from = "tipo", values_from = "parcela", values_fill = 0
-  )
-  for (tipo in setdiff(tipos_renda_achados, names(largo))) largo[[tipo]] <- 0
+  # Um tipo ausente (NA, ou sem linha no grupo) torna a composição do grupo
+  # incompleta: normalizar pelos outros tipos publicaria parcelas erradas que
+  # parecem completas. O grupo incompleto sai com as quatro parcelas NA.
+  largo <- tidyr::pivot_wider(base, names_from = "tipo", values_from = "valor")
+  for (tipo in setdiff(tipos_renda_achados, names(largo))) largo[[tipo]] <- NA_real_
+  valores <- as.matrix(largo[, tipos_renda_achados])
+  completo <- stats::complete.cases(valores)
+  total <- rowSums(valores)
+  # Grupos sem renda declarada no conceito (os primeiros centis) não têm
+  # composição: a parcela seria 0/0.
+  manter <- !completo | total > 0
+  largo <- largo[manter, , drop = FALSE]
+  valores <- valores[manter, , drop = FALSE]
+  parcelas <- valores / rowSums(valores)
+  parcelas[!stats::complete.cases(valores), ] <- NA_real_
+  largo[, tipos_renda_achados] <- as.data.frame(parcelas)
   largo$share_upper <- limite_superior_grupo(largo$bin_code)
   largo <- largo[order(largo$year, largo$bin_code), c("year", "bin_code", "share_upper", tipos_renda_achados)]
   tibble::as_tibble(largo)

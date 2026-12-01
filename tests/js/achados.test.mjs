@@ -58,9 +58,9 @@ test("gráficos dos achados: imagem com rótulo, chamadas e as duas larguras", (
   }
 });
 
-test("contraste: texto e destaque a 4,5:1, contexto do gráfico a mais de 2:1", () => {
+test("contraste: texto e destaque a 4,5:1, linha de contexto a 3:1", () => {
   for (const cor of [paleta.tinta, paleta.textoSuave, paleta.destaque, cores.acento]) {
     assert.ok(contrasteComBranco(cor) >= 4.5, `${cor}: ${contrasteComBranco(cor).toFixed(2)}`);
   }
-  assert.ok(contrasteComBranco(paleta.contexto) >= 2);
+  assert.ok(contrasteComBranco(paleta.contexto) >= 3, `contexto: ${contrasteComBranco(paleta.contexto).toFixed(2)}`);
 });
