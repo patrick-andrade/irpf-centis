@@ -87,3 +87,16 @@ test_that("nossos valores do confronto usam ids que existem no CSV de referênci
   expect_true(all(v$benchmark_id %in% benchmarks$benchmark_id))
   expect_true(all(is.finite(v$value)))
 })
+
+test_that("o Gini comparado ao da SPE sai da renda bruta da alíquota, não da RB4", {
+  e <- fixture_sintetica()
+  # A fixture cobre 2023 e 2024; o Gini da SPE é de 2022.
+  e$effective_tax$year[e$effective_tax$year == 2024L] <- 2022L
+  antes <- valores_literatura(e$metrics, e$effective_tax)$valores
+  topo <- e$effective_tax$year == 2022L & e$effective_tax$share_lower >= 0.99 - 1e-9
+  e$effective_tax$income_gross[topo] <- 2 * e$effective_tax$income_gross[topo]
+  depois <- valores_literatura(e$metrics, e$effective_tax)$valores
+  valor <- function(v, id) v$value[v$benchmark_id == id]
+  expect_length(valor(antes, "spe2025_gini_declarantes"), 1L)
+  expect_gt(valor(depois, "spe2025_gini_declarantes"), valor(antes, "spe2025_gini_declarantes"))
+})

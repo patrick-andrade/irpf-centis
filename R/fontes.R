@@ -214,6 +214,15 @@ confronto_markdown <- function(linhas = confronto_literatura()) {
 # (adultos, outros anos, outros tributos, outra fórmula de alíquota) ficam sem
 # valor e a página mostra um traço. Unidades como no CSV: "percent" em pontos
 # percentuais, "index" como fração, "brl_bilhoes" em bilhões de reais.
+#
+# O Gini do estudo do PL 1.087 e o top 10% do relatório de 2025 são medidos
+# sobre a "renda bruta estimada": a RB4 com o imposto exclusivo estimado e, em
+# 2023, com a troca das aplicações e outros exclusivos pelos valores de 2022
+# corrigidos. Para eles, os valores saem de `income_gross` da tabela da
+# alíquota (0,6061 contra 0,6062; 51,95% contra 52%). As participações da
+# Tabela 1 do estudo do PL coincidem com a RB4 publicada (51,59/23,84/11,88
+# contra 51,6/23,8/11,9), e as do relatório de 2023 usam a renda declarada sem
+# doações e heranças; essas ficam com a RB4.
 valores_literatura <- function(metrics, effective_tax) {
   br <- metrics[metrics$geo_code == "BR" & metrics$ranking_id == "RB4", , drop = FALSE]
   et <- effective_tax[effective_tax$geo_code == "BR" & effective_tax$ranking_id == "RB4", , drop = FALSE]
@@ -231,6 +240,20 @@ valores_literatura <- function(metrics, effective_tax) {
     v <- et$effective_rate[et$year == ano & et$bin_code > 10L & et$bin_code <= 99L]
     if (length(v) > 0L) 100 * max(v, na.rm = TRUE) else NA_real_
   }
+  bruta <- function(ano) {
+    d <- et[et$year == ano, , drop = FALSE]
+    d$rank_sum <- d$income_gross
+    d$rank_mean <- dplyr::if_else(d$contributors > 0, d$income_gross / d$contributors, NA_real_)
+    d
+  }
+  participacao_bruta <- function(ano, proporcao) {
+    d <- bruta(ano)
+    if (nrow(d) == 0L) NA_real_ else income_share_top(d, proporcao)
+  }
+  gini_bruto <- function(ano) {
+    d <- bruta(ano)
+    if (nrow(d) == 0L) NA_real_ else grouped_gini(d)
+  }
   pp <- function(x) round(x, 2)
   valores <- c(
     spe2025_taxa_pico = pp(pico(2022L)),
@@ -243,8 +266,8 @@ valores_literatura <- function(metrics, effective_tax) {
     spe2025_top01 = pp(100 * metrica(2022L, "top_0_1_share")),
     relatorio2023_top10 = pp(100 * metrica(2022L, "top_10_share")),
     relatorio2023_top01 = pp(100 * metrica(2022L, "top_0_1_share")),
-    relatorio2025_top10 = pp(100 * metrica(2023L, "top_10_share")),
-    spe2025_gini_declarantes = round(metrica(2022L, "gini_grouped"), 4),
+    relatorio2025_top10 = pp(100 * participacao_bruta(2023L, 0.10)),
+    spe2025_gini_declarantes = round(gini_bruto(2022L), 4),
     gn_declarantes_2022 = metrica(2022L, "contributors"),
     gn_declarantes_2024 = metrica(2024L, "contributors"),
     gn_rb4_2022 = pp(metrica(2022L, "income_total") / 1e9),
