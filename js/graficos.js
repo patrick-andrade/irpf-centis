@@ -6,7 +6,7 @@ import * as Plot from "@observablehq/plot";
 import { quantile } from "d3";
 import { cores, fonte, tamanhos, corDestaque, corOrdinal } from "./tokens.js";
 import { eixoIndice, eixoParticipacao, eixoDinheiro, eixoAno } from "./escalas.js";
-import { marca2018, rotularNoFim, rotularExtremos, linhaZero, cabecalho, eixoOrdinalTopo } from "./marcas.js";
+import { marca2018, marca2023, rotularNoFim, rotularExtremos, linhaZero, cabecalho, eixoOrdinalTopo } from "./marcas.js";
 import { indice, percentual } from "./formatos.js";
 
 const finito = (v) => typeof v === "number" && Number.isFinite(v);
@@ -74,13 +74,13 @@ export function acessivel(svg) {
   return svg;
 }
 
-// Séries no tempo: uma linha por série (geografia, grupo, conceito), com a faixa
-// de 2018, rótulos diretos e, opcionalmente, a faixa de Gastwirth e séries
+// Séries no tempo: uma linha por série (geografia, grupo, conceito), com as
+// faixas de 2018 e 2023, rótulos diretos e, opcionalmente, a faixa de Gastwirth e séries
 // tracejadas (a variante sem o top 0,01%).
 export function series(dados, {
   x = "ano", y = "valor", z = "serie", cor = null, tracejado = null,
   eixo = "indice", eixoOpcoes = {}, rotuloY = null,
-  faixa = null, ressalva2018 = true, rotulos = "fim", textoRotulo = null,
+  faixa = null, ressalva2018 = true, ressalva2023 = true, rotulos = "fim", textoRotulo = null,
   rotularSo = null, formatarExtremos = null, extras = [], extrasAntes = [],
   largura = 640, alturaPainel = 300, margemEsquerda = null, margemDireita = null, girarAnos = false,
   titulo = null, subtitulo = null, nota = null,
@@ -114,6 +114,7 @@ export function series(dados, {
   const marcas = [
     ...extrasAntes,
     ...(ressalva2018 ? marca2018({ anos }) : []),
+    ...(ressalva2023 ? marca2023({ anos }) : []),
     ...(faixa ? [Plot.areaY(cheias.filter((d) => finito(d[faixa.inferior]) && finito(d[faixa.superior])), {
       x, y1: faixa.inferior, y2: faixa.superior, z, fill: cores.grade, fillOpacity: 0.8
     })] : []),

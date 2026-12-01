@@ -78,7 +78,7 @@ glossario_markdown <- function(rankings = read_schema("rankings"),
     fichas,
     "## Referências {#referencias}",
     "",
-    "Fontes dos dados e literatura que sustenta as fórmulas dos indicadores. As mesmas chaves alimentam a bibliografia dos relatórios.",
+    "Fontes dos dados e literatura que sustenta as fórmulas dos indicadores. As mesmas chaves alimentam a bibliografia dos relatórios. A bibliografia anotada, com definições e números de cada publicação, está em [Fontes e literatura](fontes/index.qmd).",
     "",
     todas,
     ""

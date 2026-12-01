@@ -38,6 +38,7 @@ Os arquivos oficiais não são redistribuídos aqui: `data/metadata/sources-mani
 |---|---|
 | [Explorar](https://patrick-andrade.github.io/irpf-centis/explorar/) | Indicadores por ano, geografia e conceito de renda, mapa por UF, composição de rendimentos, alíquota efetiva, bens e dívidas. Cada visão abre em menos de um segundo, tem link próprio e oferece os dados em CSV. |
 | [Glossário](https://patrick-andrade.github.io/irpf-centis/glossario.html) | Conceitos de renda, fichas dos indicadores e referências, com um endereço por termo. |
+| [Fontes e literatura](https://patrick-andrade.github.io/irpf-centis/fontes/) | Bibliografia anotada, uma [ficha por publicação](fontes/README.md) e o confronto entre os valores publicados pela literatura brasileira e os do estudo. |
 | [Relatório completo](https://patrick-andrade.github.io/irpf-centis/reports/report.html) | Evolução nacional, tipos de rendimento, tributação, patrimônio, estados e regiões, robustez e limitações. |
 | [Sumário executivo](https://patrick-andrade.github.io/irpf-centis/reports/executive-summary.html) | Principais achados em formato curto. |
 | [Apêndice técnico](https://patrick-andrade.github.io/irpf-centis/reports/technical-appendix.html) | Contratos de dados, fórmulas, validações e proveniência. |

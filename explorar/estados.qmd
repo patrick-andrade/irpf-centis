@@ -10,7 +10,8 @@ toc: false
 import {
   paraLinhas, mapaUF, barras, seletor, grupoFiltros, tabela, rodape, subnav, el, html,
   lerEstado, valorInicial, publicarEstado, formatoIndicador, contagem, legendaClasses,
-  juntarNomes, fonteReceita, blocoConceitos, glossarioDe, opcoesAno, cabecalhoCartao, semAcento, larguraGrafico
+  juntarNomes, fonteReceita, blocoConceitos, glossarioDe, opcoesAno, cabecalhoCartao, semAcento, larguraGrafico,
+  nota2023
 } from "../assets/js/irpf-viz.js"
 ```
 
@@ -159,7 +160,8 @@ tabela({
   return rodape({
     notas: [
       "Cada UF é ordenada separadamente pela Receita: o centil 90 de uma UF não tem o mesmo limite monetário do centil 90 de outra. O mapa compara indicadores calculados dentro de cada UF, não centis nacionais.",
-      saltos.length ? `Em 2018, ${nomes} destoa${saltos.length > 1 ? "m" : ""} dos anos vizinhos por causa de um único grupo do topo no arquivo oficial; o mapa desse ano é dominado por esse efeito.` : null
+      saltos.length ? `Em 2018, ${nomes} destoa${saltos.length > 1 ? "m" : ""} dos anos vizinhos por causa de um único grupo do topo no arquivo oficial; o mapa desse ano é dominado por esse efeito.` : null,
+      ano === 2023 ? nota2023.replace("fica sombreado por ser", "é") : null
     ],
     fonte: [fonteReceita, "Malha estadual: IBGE."]
   });

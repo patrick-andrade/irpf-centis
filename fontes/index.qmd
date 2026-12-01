@@ -1,0 +1,245 @@
+---
+title: "Fontes e literatura"
+subtitle: "Publicações para conferir os dados, as fórmulas e os resultados do estudo"
+description: "Bibliografia anotada sobre distribuição de renda e tributação no IRPF e confronto entre os valores publicados pela literatura brasileira e os do irpf-centis."
+toc: true
+toc-depth: 2
+---
+
+```{r}
+#| include: false
+source("../R/utils.R", encoding = "UTF-8")
+source("../R/glossario.R", encoding = "UTF-8")
+source("../R/fontes.R", encoding = "UTF-8")
+referencias <- read_schema("references")
+ref <- function(chave) referencia_markdown(chave, referencias)
+```
+
+Esta página reúne as publicações contra as quais os números do irpf-centis
+podem ser conferidos. Cada uma tem uma ficha de leitura com a definição de
+renda, a definição de imposto, os dados e o ano, as fórmulas e os números com a
+página onde aparecem. No fim, a seção [Confronto com a literatura](#confronto)
+põe os valores publicados lado a lado com os do estudo.
+
+## Como comparar {#como-comparar}
+
+Quase toda diferença entre dois números de "concentração no topo" ou de "taxa
+efetiva" vem de quatro escolhas. Antes de comparar um valor da literatura com
+um do irpf-centis, confira cada uma delas.
+
+1. **Quem está na conta.** O irpf-centis descreve declarações válidas do IRPF,
+   cerca de 41 milhões por ano. Boa parte da literatura descreve todos os
+   adultos, de 140 a 160 milhões de pessoas. O 1% das declarações corresponde a
+   cerca de 0,2% dos adultos; o 1% dos adultos corresponde a cerca de 4% das
+   declarações.
+2. **Sobre que total.** O irpf-centis divide pela renda declarada. Estudos sobre
+   adultos dividem pela renda das contas nacionais, da qual a renda declarada é
+   de 60% a 66%. Para o mesmo grupo de pessoas, a participação sobre a renda
+   declarada é maior.
+3. **Que renda.** A RB4 soma rendimentos tributáveis, isentos e de tributação
+   exclusiva e exclui doações e heranças. Há estudos que incluem doações e
+   heranças, que levam os rendimentos exclusivos ao valor bruto ou que somam
+   lucros retidos nas empresas.
+4. **Que imposto.** O imposto devido no ajuste anual, o mesmo imposto somado ao
+   imposto retido exclusivamente na fonte, ou ainda o IRPJ e a CSLL atribuídos
+   aos sócios. No 0,01% mais rico de 2022, a mesma tabela da Receita dá 1,35%
+   com o primeiro conceito e 5,67% com o segundo
+   ([SPE/MF, 2025](fazenda_spe2025.md)).
+
+## Dados oficiais {#dados-oficiais}
+
+### Distribuição da renda por centis (Receita Federal) {#rfb_centis}
+
+`r ref("rfb_centis")`
+
+A base de dados do estudo: declarações válidas agrupadas em centis, com o
+último centil aberto em milésimos e décimos de milésimo, em onze ordenações de
+renda, para o Brasil e cada UF. A coluna de imposto traz só o imposto apurado no
+ajuste anual. [Ficha de leitura](rfb_centis.md)
+
+### Grandes Números do IRPF (Receita Federal) {#rfb_grandes_numeros}
+
+`r ref("rfb_grandes_numeros")`
+
+Totais anuais das declarações por faixa, UF e tipo de rendimento. Servem para
+conferir os totais do estudo: em 2022 e 2024, o número de declarações e a soma
+da RB4 coincidem ao centavo. [Ficha de leitura](rfb_grandes_numeros.md)
+
+### Relatórios de distribuição da renda e da riqueza (Fazenda) {#relatorios-fazenda}
+
+`r ref("fazenda_relatorio2023")`
+
+`r ref("fazenda_relatorio2025")`
+
+Relatórios periódicos da Secretaria de Política Econômica com as mesmas tabelas
+por centis. A edição de 2023 calcula a taxa efetiva só com o imposto do ajuste;
+a de 2025 adota a fórmula com imposto exclusivo estimado e corrige os
+rendimentos exclusivos de 2023, afetados pela Lei 14.754/2023.
+Fichas de leitura: [edição de 2023](fazenda_relatorio2023.md) ·
+[edição de 2025](fazenda_relatorio2025.md)
+
+### Lei 15.270/2025 e notas da Receita {#lei-15270}
+
+`r ref("lei15270_2025")`
+
+`r ref("cetad_nota023_2025")`
+
+`r ref("cetad_nota134_2025")`
+
+A lei reduz o imposto de quem recebe até R$ 5 mil por mês e cria a tributação
+mínima para rendas acima de R$ 600 mil por ano, com efeitos a partir de 2026.
+As notas do Centro de Estudos Tributários e Aduaneiros estimam o custo e a
+arrecadação e mostram a taxa atual de quem será alcançado: 2,25% em 2022, com o
+imposto exclusivo incluído. A base da tributação mínima difere da RB4.
+Fichas de leitura: [lei](lei15270_2025.md) · [nota nº 023](cetad_nota023_2025.md) ·
+[nota nº 134](cetad_nota134_2025.md)
+
+## Concentração no topo {#concentracao}
+
+### Medeiros, Souza e Castro (2015) {#medeiros_souza_castro2015}
+
+`r ref("medeiros_souza_castro2015")`
+
+As primeiras estimativas do topo com dados do IRPF no Brasil, para 2006 a 2012:
+o 1% mais rico dos adultos com pouco menos de 25% da renda, contra 14% a 16% nas
+pesquisas domiciliares. Divide pela renda das contas nacionais e interpola
+faixas largas com Pareto. [Ficha de leitura](medeiros_souza_castro2015.md)
+
+### Souza (2016, 2018) {#souza2016}
+
+`r ref("souza2016")`
+
+`r ref("souza2018")`
+
+A série longa, de 1926 a 2013, com o 1% mais rico entre 20% e 25% da renda na
+maior parte do período, e o Gini da PNAD corrigido pelos dados tributários
+(0,632 a 0,643 em 2013). Inclui doações e heranças na renda.
+[Ficha de leitura](souza2016.md)
+
+### Morgan (2017) {#morgan2017}
+
+`r ref("morgan2017")`
+
+Combina PNAD, DIRPF e contas nacionais de 2001 a 2015. A renda fiscal de Morgan
+exclui doações e heranças, como a RB4, e é o conceito da literatura mais
+próximo do estudo; em 2015, o 1% mais rico dos adultos tinha 23,6% dela.
+[Ficha de leitura](morgan2017.md)
+
+### Gobetti (2024a), Observatório FGV/Ibre {#gobetti_ibre2024}
+
+`r ref("gobetti_ibre2024")`
+
+O estudo mais próximo do irpf-centis: mesma RB4, mesmas tabelas. Entre 2017 e
+2022, o 1% mais rico dos adultos passou de 20,4% para 23,7% da renda nacional
+disponível, e lucros e dividendos explicam cerca de metade do crescimento da
+renda do topo, seguidos pela renda rural isenta.
+[Ficha de leitura](gobetti_ibre2024.md)
+
+### World Inequality Database {#wid_brasil2026}
+
+`r ref("wid_brasil2026")`
+
+As séries atuais do WID para o Brasil, em renda nacional, de 2015 a 2024, e em
+renda fiscal, até 2015. Servem para conferir tendências, não níveis.
+[Ficha de leitura](wid_brasil2026.md)
+
+### Retrato da desigualdade e dos tributos (2025) {#fazenda_retrato2025}
+
+`r ref("fazenda_retrato2025")`
+
+`r ref("palomo2025")`
+
+Estudo com dados administrativos integrados de 2019, feito com a Receita: o 1%
+mais rico dos adultos com 27,4% da renda nacional e a carga de todos os
+tributos caindo de 42,5% na média para 20,6% nas rendas acima de US$ 1 milhão.
+[Ficha de leitura](fazenda_retrato2025.md)
+
+## Taxa efetiva e progressividade {#taxa-efetiva}
+
+### Estudo SPE/SPF sobre o PL 1.087/2025 {#fazenda_spe2025}
+
+`r ref("fazenda_spe2025")`
+
+A referência para o cálculo da taxa efetiva com as tabelas por centis: imposto
+do ajuste mais imposto estimado sobre os rendimentos exclusivos, dividido pela
+renda bruta estimada. Em 2022, a taxa chega a 12% no centésimo 94 e cai para
+5,67% no 0,01% mais rico. [Ficha de leitura](fazenda_spe2025.md)
+
+### Gobetti e Orair (2016, 2017) {#gobetti_orair2017}
+
+`r ref("gobetti_orair2016")`
+
+`r ref("gobetti_orair2017")`
+
+O trabalho que mostrou, com os Grandes Números de 2013, a queda da alíquota
+efetiva dentro do 1% mais rico por causa da isenção de lucros e dividendos: 12,3%
+no estrato 99–99,5% da população e 7,0% no 0,05% do topo. Cite o artigo de 2017,
+que revisa os números do working paper.
+Fichas de leitura: [working paper](gobetti_orair2016.md) · [artigo](gobetti_orair2017.md)
+
+### Gobetti (2024, 2025) {#gobetti2024}
+
+`r ref("gobetti2024")`
+
+`r ref("gobetti2025")`
+
+A Carta de Conjuntura usa as tabelas por centis de 2022 e traz a taxa efetiva
+com e sem o IRPJ e a CSLL atribuídos aos dividendos; com metade da carga das
+empresas atribuída ao sócio, a taxa máxima é 13,2% e a do último milésimo,
+9,7%. O Texto para Discussão 3142 detalha os regimes de tributação das empresas
+e os dividendos por regime.
+Fichas de leitura: [Carta de Conjuntura](gobetti2024.md) · [TD 3142](gobetti2025.md)
+
+## Métodos para dados agrupados {#metodos}
+
+### Curvas de Pareto generalizadas {#blanchet_fournier_piketty2022}
+
+`r ref("blanchet_fournier_piketty2022")`
+
+`r ref("blanchet_fournier_piketty2017")`
+
+O método de interpolação usado pelo WID para tabulações por faixas. Com seis
+faixas bem escolhidas, o erro nas participações do topo fica abaixo de 0,1%; o
+Pareto de coeficiente constante tende a subestimar o topo.
+[Ficha de leitura](blanchet_fournier_piketty2022.md)
+
+### Gini com dados agrupados e guias de método {#gini-agrupado}
+
+`r ref("gastwirth1972")`
+
+`r ref("cowell2011")`
+
+`r ref("wid_dina2024")`
+
+Gastwirth dá os limites inferior e superior do Gini quando só se conhecem as
+médias e os limites dos grupos; o estudo publica os dois. Cowell é a
+referência geral para os índices de desigualdade, e o guia do WID define os
+conceitos de renda usados nas séries internacionais.
+
+## Confronto com a literatura {#confronto}
+
+As tabelas abaixo vêm de
+[`config/schema/literature-benchmarks.csv`](https://github.com/patrick-andrade/irpf-centis/blob/main/config/schema/literature-benchmarks.csv),
+uma linha por número publicado, com a fonte e a página. A coluna **Nosso
+valor** traz o número do irpf-centis calculado com a definição da fonte, para o
+mesmo grupo e o mesmo ano. Onde ela diz "pendente", esse número ainda não foi
+calculado. Grupos definidos sobre adultos, anos fora de 2017–2024 e taxas com
+outros tributos não têm equivalente direto no estudo e servem como ordem de
+grandeza.
+
+```{r}
+#| results: asis
+cat(confronto_markdown(), sep = "\n")
+```
+
+## Pontos em aberto nas fontes {#em-aberto}
+
+- O metadado das tabelas por centis descreve o imposto devido como líquido das
+  deduções de incentivo e somado ao imposto sobre rendimentos recebidos
+  acumuladamente. Os totais das planilhas de 2022 e 2024 batem com o imposto
+  antes dessas duas operações ([ficha](rfb_centis.md)).
+- O estudo da Fazenda sobre o PL 1.087 não diz se os 15% do imposto exclusivo
+  estimado incidem sobre o valor declarado ou sobre o valor bruto
+  ([ficha](fazenda_spe2025.md)).
+- Gobetti e Orair (2016, 2017) e Gobetti (2024) não escrevem a fórmula da
+  alíquota; as fichas registram a leitura que os números das tabelas permitem.
