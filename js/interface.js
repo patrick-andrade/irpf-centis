@@ -120,7 +120,12 @@ export function tabela({ linhas, colunas, legenda = null, classe = "tabela-explo
       ? el("th", { ...atributos, scope: "row" }, texto ?? "–")
       : el("td", atributos, texto ?? "–");
   }))));
-  return el("div", { class: "table-responsive" },
+  // A região rola sozinha quando a tabela é mais larga que a página: precisa
+  // de foco para rolar pelo teclado e de nome para o leitor de tela, como as
+  // tabelas dos textos (filters/tabela-rolavel.lua).
+  return el("div", {
+    class: "table-responsive tabela-rolavel", role: "region", tabindex: "0", "aria-label": legenda ?? "Tabela"
+  },
     el("table", { class: `table table-sm table-striped ${classe}` },
       legenda ? el("caption", {}, legenda) : null, cabeca, corpo));
 }

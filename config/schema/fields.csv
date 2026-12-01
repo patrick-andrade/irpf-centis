@@ -4,7 +4,7 @@ contributors,2,count,Quantidade de contribuintes,count,sum,quantidade de contri
 joint_returns,3,count,Quantidade de declarações conjuntas,count,sum,declara.*conjunta
 rank_upper,4,ranking,Limite superior do ranking,BRL,max,limite superior
 rank_sum,5,ranking,Soma do ranking no grupo,BRL,sum,soma d|soma da
-rank_cumulative,6,ranking,Acumulado do ranking,BRL,last,acumulad
+rank_cumulative,6,ranking,Acumulado do ranking,BRL,last,acumulad[oa]( |$)
 rank_mean,7,ranking,Média do ranking no grupo,BRL,weighted_mean,m[eé]dia d|m[eé]dia da
 taxable_legal_holder,8,taxable,Rendimentos de pessoa jurídica pelo titular,BRL,sum,pessoa jur[ií]dica.*titular
 taxable_legal_dependents,9,taxable,Rendimentos de pessoa jurídica pelos dependentes,BRL,sum,pessoa jur[ií]dica.*depend

@@ -20,6 +20,7 @@ source("../R/harmonization.R", encoding = "UTF-8")
 source("../R/inequality.R", encoding = "UTF-8")
 source("../R/polarization.R", encoding = "UTF-8")
 source("../R/taxation.R", encoding = "UTF-8")
+source("../R/simples.R", encoding = "UTF-8")
 source("../R/report_helpers.R", encoding = "UTF-8")
 data <- load_report_data()
 has_data <- report_has_data(data)
@@ -146,6 +147,93 @@ vários anos em fundos fechados e no exterior. Para a alíquota efetiva, o proje
 segue @fazenda_relatorio2025: troca essas duas colunas de 2023 pelos valores de
 2022 corrigidos. Com isso reproduz os 4,6% que o relatório publica para o 0,01%
 daquele ano; sem o ajuste, seriam 9,3%.
+
+## Rendimentos do Simples e a renda do meio-alto
+
+```{r}
+#| include: false
+if (has_data) {
+  simples_g <- simples_grupos_rb4(data$bins, data$components)
+  simples_r <- simples_recebedores(data$bins)
+  simples_9 <- simples_grupos_rb9(data$bins, data$components, data$effective_tax)
+  s_br <- simples_g[simples_g$geo_code == "BR", , drop = FALSE]
+  s_ano1 <- min(s_br$year)
+  s_ano2 <- max(s_br$year)
+  s_g <- function(grupo, ano, col) s_br[[col]][s_br$grupo == grupo & s_br$year == ano]
+  s_r <- function(ano, col) simples_r[[col]][simples_r$geo_code == "BR" & simples_r$year == ano]
+  s_9 <- function(bin, col, ano = s_ano2) simples_9[[col]][simples_9$bin_code == bin & simples_9$year == ano]
+  s_pct <- function(x) fmt_share(x)
+  s_crescimento <- s_g("Total", s_ano2, "simples_total_real") / s_g("Total", s_ano1, "simples_total_real") - 1
+  s_salario <- salario_equivalente(s_9(110, "aliq_total"), s_ano2,
+                                   com_13 = simples_tem_exclusivo(data$effective_tax))
+  s_exclusivo <- simples_tem_exclusivo(data$effective_tax)
+} else {
+  # Sem dados, o relatório mostra o aviso do início; o texto não quebra.
+  s_g <- s_r <- s_9 <- function(...) NA_real_
+  s_ano1 <- s_ano2 <- s_crescimento <- s_salario <- NA
+  s_exclusivo <- FALSE
+  s_pct <- function(x) fmt_share(x)
+}
+```
+
+O rendimento de sócio ou titular de empresa do Simples Nacional é o lucro
+distribuído isento ao sócio, sem o pró-labore, que é tributável. Ele mistura
+remuneração do trabalho e do capital, e a literatura o aponta como um dos
+mecanismos da baixa progressividade do IRPF no meio-alto da distribuição
+[@gobetti2024; @gobetti2025]. Entre `r s_ano1` e `r s_ano2`, esses rendimentos
+cresceram `r s_pct(s_crescimento)` em termos reais e passaram de
+`r fmt_count(round(s_r(s_ano1, "recebedores"), -3))` para
+`r fmt_count(round(s_r(s_ano2, "recebedores"), -3))` declarações, ou
+`r s_pct(s_r(s_ano2, "recebedores_share"))` do total.
+
+Eles se concentram logo abaixo do topo. Nos centis 90 a 99 da RB4, a parcela do
+Simples na renda foi de `r s_pct(s_g("P90-99", s_ano1, "simples_share"))` para
+`r s_pct(s_g("P90-99", s_ano2, "simples_share"))`, enquanto a dos rendimentos de
+pessoa jurídica caiu de `r s_pct(s_g("P90-99", s_ano1, "pj_share"))` para
+`r s_pct(s_g("P90-99", s_ano2, "pj_share"))`. Esses centis reúnem
+`r s_pct(s_g("P90-99", s_ano2, "fatia_simples"))` de todo o Simples declarado,
+com `r s_pct(s_g("P90-99", s_ano2, "fatia_renda"))` da renda. No 1% mais rico,
+o Simples é `r s_pct(s_g("Top 1%", s_ano2, "simples_share"))` da renda. As
+tabelas não acompanham pessoas: a troca observada é de composição dos grupos.
+
+![Parcela dos rendimentos do Simples na renda RB4 por posição na distribuição, Brasil, primeiro e último ano da série](figuras/f10-simples-centis.svg){#fig-simples-centis fig-alt="Duas curvas da parcela do Simples na renda RB4 ao longo dos percentis 1 a 99. A curva do primeiro ano, tracejada, sobe devagar até cerca de 5% perto do percentil 99. A do último ano fica acima dela a partir da metade da distribuição e chega a cerca de 10% no centil 98. Uma faixa sombreada marca o último 1%." width="100%"}
+
+A ordenação RB9 da Receita põe as declarações em ordem pelo próprio rendimento
+do Simples e permite medir quanto pagam os sócios que vivem dele. No top 0,1%
+dessa ordenação, o Simples é `r s_pct(s_9(110, "simples_share_renda"))` da
+renda e a renda média é de `r rotulo_dinheiro_ptbr()(s_9(110, "renda_media_real"))`
+(R$ de 2024). A carga sobre essa renda é de `r s_pct(s_9(110, "aliq_pf"))` em
+IRPF e de `r s_pct(s_9(110, "aliq_total"))` quando se atribui ao sócio o IRPJ e
+a CSLL pagos pela empresa. É a carga de um assalariado com salário de cerca de
+`r fmt_brl(round(s_salario, -2))` por mês; um assalariado com a mesma renda
+pagaria `r s_pct(s_9(110, "aliq_assalariado"))`. A carga fica entre 7% e 8% em
+toda a escala de renda dos sócios, o que ilustra a tese de @gobetti2024: a lei
+trata o porte da empresa como se fosse a capacidade contributiva do sócio.
+
+![Carga sobre a renda dos grupos da ordenação pelo Simples, comparada ao assalariado e ao grupo da RB4 de mesma renda, Brasil, último ano da série](figuras/f11-simples-carga.svg){#fig-simples-carga fig-alt="Quatro linhas de carga sobre a renda em função da renda média do grupo, em escala logarítmica de cerca de R$ 100 mil a R$ 2 milhões. A carga do assalariado com a mesma renda sobe de cerca de 13% para 27%. A dos grupos da RB4 de mesma renda, com IRPJ e CSLL, fica entre 8% e 14%. A dos sócios do Simples com IRPJ e CSLL fica quase plana, entre 7% e 8%, e a só de IRPF cai de cerca de 4% para 1,5%." width="100%"}
+
+```{r}
+#| results: asis
+if (has_data) {
+  tab <- simples_9[simples_9$year == s_ano2 & simples_9$bin_code %in% c(97, 99, 100, 110), , drop = FALSE]
+  tab <- data.frame(
+    `Grupo da ordenação pelo Simples` = tab$grupo,
+    `Renda média (R$ de 2024)` = rotulo_dinheiro_ptbr()(tab$renda_media_real),
+    `Simples na renda` = s_pct(tab$simples_share_renda),
+    `Carga: IRPF` = s_pct(tab$aliq_pf),
+    `Carga: com IRPJ e CSLL` = s_pct(tab$aliq_total),
+    `Assalariado, mesma renda` = s_pct(tab$aliq_assalariado),
+    `RB4, mesma renda, com IRPJ e CSLL` = s_pct(tab$rb4_aliq_total),
+    check.names = FALSE
+  )
+  print(knitr::kable(
+    tab, format = "pipe", align = c("l", rep("r", 6)),
+    caption = sprintf("Carga sobre a renda dos sócios do Simples e comparações, Brasil, %d", s_ano2)
+  ))
+}
+```
+
+*`r if (exists("s_exclusivo") && isTRUE(s_exclusivo)) "A carga soma o imposto do ajuste anual e o imposto exclusivo na fonte estimado." else "A carga considera o imposto devido no ajuste anual; o imposto exclusivo na fonte não entra, nem no cálculo do assalariado."` O IRPJ e a CSLL atribuídos usam `r sub(",0%", "%", fmt_share(simples_premissas()$irpj_csll_simples), fixed = TRUE)` para o Simples e `r sub(",0%", "%", fmt_share(simples_premissas()$irpj_csll_dividendos), fixed = TRUE)` para os demais lucros e dividendos [@gobetti2024; @gobetti2025]. O assalariado é um cálculo do imposto legal, não uma observação. O apêndice técnico descreve os métodos e compara os números com os de @gobetti2025. A página [Sócios do Simples](../explorar/simples.html) traz os demais anos e as UFs.*
 
 # Bens, direitos e dívidas
 

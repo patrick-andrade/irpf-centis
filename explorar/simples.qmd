@@ -1,0 +1,406 @@
+---
+title: "Sócios do Simples"
+subtitle: "Onde está a renda de sócio ou titular de empresa do Simples Nacional, quem a recebe e quanto paga de imposto"
+page-layout: full
+toc: false
+---
+
+```{ojs}
+//| output: false
+import {
+  paraLinhas, carregarJson, parCurvas, series, cargaPorRenda, halteres, seletor, grupoFiltros, tabela, rodape,
+  subnav, el, lerEstado, valorInicial, publicarEstado, percentual, dinheiro, contagem, fonteReceita, notaUnidade,
+  blocoConceitos, glossarioDe, opcoesGeografia, opcoesAno, cabecalhoCartao, larguraGrafico, rotuloGrupo,
+  caixaValor, corDestaque, cores
+} from "../assets/js/irpf-viz.js"
+```
+
+```{ojs}
+//| output: false
+comum = FileAttachment("dados/comum.json").json()
+glossario = FileAttachment("dados/glossario.json").json()
+brasil = FileAttachment("dados/simples-brasil.json").json()
+g = glossarioDe(glossario)
+resumo = paraLinhas(brasil.resumo)
+gruposRb9 = paraLinhas(brasil.grupos_rb9)
+ufs = paraLinhas(brasil.ufs)
+geos = opcoesGeografia(comum, { codigos: ["BR", ...new Set(ufs.map((d) => d.geo_code))] })
+nomeGeo = new Map(geos.map((o) => [o.valor, o.rotulo]))
+anos = [...new Set(resumo.map((d) => d.year))].sort((a, b) => a - b)
+primeiroAno = anos[0]
+estadoUrl = lerEstado(location.search, { anos, geos: geos.map((o) => o.valor) })
+pct = percentual(0.1)
+pctCurto = (x) => pct(x)?.replace(",0%", "%")
+brl = dinheiro()
+contar = contagem()
+```
+
+```{ojs}
+subnav("simples", { geo: filtros.geo, ano: filtros.ano })
+```
+
+{{< include _aviso.qmd >}}
+
+```{ojs}
+viewof filtros = grupoFiltros({
+  ano: seletor({ rotulo: "Ano", opcoes: opcoesAno(anos), valor: Number(valorInicial(estadoUrl.ano, "ano", anos, anos[anos.length - 1])) }),
+  geo: seletor({ rotulo: "Geografia", opcoes: geos, valor: valorInicial(estadoUrl.geo, "geo", geos.map((o) => o.valor), "BR") })
+}, { rotulo: "Filtros dos sócios do Simples" })
+```
+
+```{ojs}
+//| output: false
+ano = filtros.ano
+geo = filtros.geo
+nome = nomeGeo.get(geo)
+dadosGeo = carregarJson(`dados/simples/${geo}.json`)
+centis = paraLinhas(dadosGeo.centis)
+gruposGeo = paraLinhas(dadosGeo.grupos)
+frases = paraLinhas(dadosGeo.frases)
+centisAno = centis.filter((d) => d.year === ano)
+centisBase = centis.filter((d) => d.year === primeiroAno)
+grupoDe = (nomeGrupo, a = ano) => gruposGeo.find((d) => d.grupo === nomeGrupo && d.year === a)
+resumoAno = resumo.find((d) => d.year === ano)
+rb9Ano = gruposRb9.filter((d) => d.year === ano)
+```
+
+```{ojs}
+//| output: false
+publicarEstado({ ano, geo }, { comum: { ano, geo } })
+```
+
+## Onde está a renda do Simples {#onde}
+
+```{ojs}
+{
+  const p90 = grupoDe("P90-99");
+  const total = grupoDe("Total");
+  return el("div", { class: "caixas-valor" },
+    caixaValor({ titulo: `Simples na renda dos centis 90 a 99, ${nome}`, valor: pct(p90?.simples_share),
+      variacao: `${pct(grupoDe("P90-99", primeiroAno)?.simples_share)} em ${primeiroAno}` }),
+    caixaValor({ titulo: "Parcela do Simples que fica nos centis 90 a 99", valor: pct(p90?.fatia_simples),
+      variacao: `Esses centis têm ${pct(p90?.fatia_renda)} da renda` }),
+    caixaValor({ titulo: "Rendimentos do Simples declarados (R$ de 2024)", valor: brl(total?.simples_total_real),
+      variacao: `${brl(grupoDe("Total", primeiroAno)?.simples_total_real)} em ${primeiroAno}` }));
+}
+```
+
+::: {.cartao-explorar}
+
+```{ojs}
+cabecalhoCartao({
+  titulo: `Rendimentos do Simples como parcela da renda, ${nome}, ${ano} e ${primeiroAno}`, id: "titulo-simples-centis",
+  csv: {
+    linhas: () => centis.filter((d) => d.year === ano || d.year === primeiroAno).map((d) => ({
+      ano: d.year, geografia: nome, grupo: d.bin_code, percentil: 100 * d.share_upper,
+      simples: d.simples_share, pj: d.pj_share, dividendos: d.dividendos_share
+    })),
+    colunas: [
+      { id: "ano", rotulo: "Ano" }, { id: "geografia", rotulo: "Geografia" }, { id: "grupo", rotulo: "Grupo" },
+      { id: "percentil", rotulo: "Percentil_limite_superior" }, { id: "simples", rotulo: "Simples_parcela_RB4" },
+      { id: "pj", rotulo: "Rendimentos_PJ_parcela_RB4" }, { id: "dividendos", rotulo: "Dividendos_parcela_RB4" }
+    ],
+    arquivo: `irpf-centis-simples-${geo}-${ano}.csv`
+  }
+})
+```
+
+<p class="nota-grafico">Rendimentos de sócio ou titular de empresa do Simples divididos pela renda RB4 de cada grupo. Linha cheia: ano escolhido; tracejada: primeiro ano da série.</p>
+
+::: {.panel-tabset}
+
+## Gráfico
+
+```{ojs}
+parCurvas({
+  dados: centisAno, referencia: ano === primeiroAno ? null : centisBase,
+  legenda: ano === primeiroAno ? null : { atual: String(ano), referencia: String(primeiroAno) },
+  y: "simples_share", eixo: "participacao", rotuloY: "Parcela da renda",
+  rotuloX: "Posição na distribuição da RB4 (limite superior do grupo)",
+  formatar: pct, descricao: "rendimentos do Simples são", largura: larguraGrafico(width),
+  ariaPrincipal: `Linha da parcela do Simples na renda por posição na distribuição da RB4, ${nome}, ${ano}`,
+  ariaTopo: `Linha da parcela do Simples na renda no centil 99 e nos 19 grupos do top 1%, ${nome}, ${ano}`
+})
+```
+
+## Tabela
+
+```{ojs}
+{
+  const base = new Map(centisBase.map((d) => [d.bin_code, d]));
+  return tabela({
+    linhas: [...centisAno].sort((a, b) => a.share_upper - b.share_upper),
+    legenda: `Parcela da renda RB4 por grupo, ${nome}, ${ano} e ${primeiroAno}`,
+    colunas: [
+      { id: "share_upper", rotulo: "Grupo (limite superior, percentil)", cabecalhoLinha: true, formatar: (_, d) => rotuloGrupo(d) },
+      { id: "simples_share", rotulo: `Simples, ${ano}`, numerica: true, formatar: pct },
+      { id: "base", rotulo: `Simples, ${primeiroAno}`, numerica: true, formatar: (_, d) => pct(base.get(d.bin_code)?.simples_share) },
+      { id: "pj_share", rotulo: `Rendimentos de PJ, ${ano}`, numerica: true, formatar: pct },
+      { id: "dividendos_share", rotulo: `Lucros e dividendos, ${ano}`, numerica: true, formatar: pct }
+    ]
+  });
+}
+```
+
+:::
+
+:::
+
+## Quem recebe {#quem-recebe}
+
+A ordenação RB9 da Receita (Tabela X) põe as declarações em ordem pelo próprio rendimento do Simples. Os números desta seção e da seguinte são do Brasil.
+
+```{ojs}
+el("div", { class: "caixas-valor" },
+  caixaValor({ titulo: "Declarações com rendimento do Simples (estimativa central)", valor: contar(resumoAno?.recebedores),
+    variacao: `${contar(resumo.find((d) => d.year === primeiroAno)?.recebedores)} em ${primeiroAno}` }),
+  caixaValor({ titulo: "Parcela das declarações", valor: pct(resumoAno?.recebedores_share) }),
+  caixaValor({ titulo: "Rendimento médio do Simples por declaração que recebe (R$ de 2024)", valor: brl(resumoAno?.simples_medio_real) }))
+```
+
+```{ojs}
+el("div", {},
+  el("p", {}, resumoAno?.frase_recebedores),
+  resumoAno?.frase_concentracao ? el("p", {}, resumoAno.frase_concentracao) : null)
+```
+
+::: {.cartao-explorar}
+
+```{ojs}
+cabecalhoCartao({
+  titulo: `Composição da renda e carga dos grupos da ordenação pelo Simples, Brasil, ${ano}`, id: "titulo-simples-rb9",
+  csv: {
+    linhas: () => rb9Ano.map((d) => ({
+      ano: d.year, grupo: d.grupo, declaracoes: d.contributors, renda_media: d.renda_media_real, simples_medio: d.simples_medio_real,
+      simples: d.simples_share_renda, pj: d.pj_share_renda, dividendos: d.dividendos_share_renda,
+      carga_irpf: d.aliq_pf, carga_irpj_simples: d.aliq_pf_simples, carga_total: d.aliq_total, assalariado: d.aliq_assalariado,
+      rb4: d.rb4_aliq_total
+    })),
+    colunas: [
+      { id: "ano", rotulo: "Ano" }, { id: "grupo", rotulo: "Grupo_RB9" }, { id: "declaracoes", rotulo: "Declaracoes" },
+      { id: "renda_media", rotulo: "Renda_media_RB4_R$2024" }, { id: "simples_medio", rotulo: "Simples_medio_R$2024" },
+      { id: "simples", rotulo: "Simples_parcela_renda" }, { id: "pj", rotulo: "PJ_parcela_renda" },
+      { id: "dividendos", rotulo: "Dividendos_parcela_renda" }, { id: "carga_irpf", rotulo: "Carga_IRPF" },
+      { id: "carga_irpj_simples", rotulo: "Carga_com_IRPJ_CSLL_Simples" }, { id: "carga_total", rotulo: "Carga_com_IRPJ_CSLL_total" },
+      { id: "assalariado", rotulo: "Carga_assalariado_mesma_renda" },
+      { id: "rb4", rotulo: "Carga_RB4_mesma_renda_com_IRPJ_CSLL" }
+    ],
+    arquivo: `irpf-centis-simples-rb9-${ano}.csv`
+  }
+})
+```
+
+```{ojs}
+tabela({
+  linhas: rb9Ano,
+  legenda: `Grupos da ordenação pelo Simples (RB9), Brasil, ${ano}. Valores em R$ de 2024.`,
+  colunas: [
+    { id: "grupo", rotulo: "Grupo", cabecalhoLinha: true },
+    { id: "contributors", rotulo: "Declarações", numerica: true, formatar: contar },
+    { id: "renda_media_real", rotulo: "Renda média", numerica: true, formatar: brl },
+    { id: "simples_medio_real", rotulo: "Simples médio", numerica: true, formatar: brl },
+    { id: "simples_share_renda", rotulo: "Simples na renda", numerica: true, formatar: pct },
+    { id: "pj_share_renda", rotulo: "PJ na renda", numerica: true, formatar: pct },
+    { id: "aliq_pf", rotulo: "Carga: IRPF", numerica: true, formatar: pct },
+    { id: "aliq_total", rotulo: "Carga: com IRPJ e CSLL", numerica: true, formatar: pct },
+    { id: "aliq_assalariado", rotulo: "Assalariado com a mesma renda", numerica: true, formatar: pct },
+    { id: "rb4_aliq_total", rotulo: "RB4 com a mesma renda, com IRPJ e CSLL", numerica: true, formatar: pct }
+  ]
+})
+```
+
+:::
+
+## Quanto paga {#quanto-paga}
+
+```{ojs}
+el("div", {}, el("p", {}, resumoAno?.frase_carga ?? "Sem estimativa de carga para o ano."))
+```
+
+::: {.cartao-explorar}
+
+```{ojs}
+cabecalhoCartao({ titulo: `Carga sobre a renda por renda média do grupo, Brasil, ${ano}`, id: "titulo-simples-carga" })
+```
+
+```{ojs}
+{
+  const linhas = rb9Ano.filter((d) => d.bin_code !== 100);
+  const tipos = [
+    ["Simples: IRPF", "aliq_pf"],
+    ["Simples: com IRPJ e CSLL", "aliq_total"],
+    ["RB4, mesma renda: com IRPJ e CSLL", "rb4_aliq_total"],
+    ["Assalariado, mesma renda", "aliq_assalariado"]
+  ];
+  const paleta = new Map(tipos.map(([s], i) => [s, corDestaque(4)[i]]));
+  const dados = tipos.flatMap(([serie, coluna]) => linhas.map((d) => ({ renda: d.renda_media_real, valor: d[coluna], serie, grupo: d.grupo })));
+  // Legenda fora do painel: com rótulos no fim das linhas, o texto mais longo
+  // tomaria quase toda a largura em telas estreitas.
+  const legenda = el("ul", { class: "legenda-classes", "aria-label": "Séries do gráfico" }, tipos.map(([serie]) =>
+    el("li", {}, el("span", { class: "amostra", style: `background:${paleta.get(serie)}`, "aria-hidden": "true" }), serie)));
+  return el("div", {}, legenda, el("div", { class: "grafico-explorar" }, cargaPorRenda(dados, {
+    cor: paleta, rotuloX: "Renda média do grupo (R$ de 2024, escala log)", rotuloY: "Carga sobre a renda",
+    largura: larguraGrafico(width), interativo: true, rotulos: false,
+    tip: (d) => `${d.grupo} · ${d.serie}: ${pct(d.valor)} (renda média de ${brl(d.renda)})`,
+    ariaLabel: `Linhas da carga sobre a renda dos grupos da ordenação pelo Simples, comparada ao assalariado e à RB4 de mesma renda, Brasil, ${ano}`,
+    ariaDescription: "Os valores estão na tabela da seção anterior."
+  })));
+}
+```
+
+<p class="nota-grafico">"RB4, mesma renda": o grupo da ordenação RB4 com a renda média mais próxima. "Assalariado": imposto legal de quem recebe só salário, com 13 salários por ano. A tabela acima traz os mesmos valores.</p>
+
+:::
+
+## O salário dá lugar ao Simples {#composicao}
+
+```{ojs}
+el("div", {}, el("p", {}, frases.find((d) => d.year === ano)?.frase))
+```
+
+::: {.cartao-explorar}
+
+```{ojs}
+cabecalhoCartao({ titulo: `Composição da renda dos centis 90 a 99, ${nome}`, id: "titulo-simples-composicao" })
+```
+
+::: {.panel-tabset}
+
+## Gráfico
+
+```{ojs}
+{
+  const tipos = [["Rendimentos de PJ", "pj_share"], ["Lucros e dividendos", "dividendos_share"], ["Simples", "simples_share"]];
+  const linhas = gruposGeo.filter((d) => d.grupo === "P90-99").sort((a, b) => a.year - b.year);
+  const dados = tipos.flatMap(([serie, coluna]) => linhas.map((d) => ({ ano: d.year, valor: d[coluna], serie })));
+  return el("div", { class: "grafico-explorar" }, series(dados, {
+    eixo: "participacao", rotuloY: "Parcela da renda RB4", ressalva2018: false,
+    largura: larguraGrafico(width), interativo: true,
+    tip: (d) => `${d.ano} · ${d.serie}: ${pct(d.valor)}`,
+    ariaLabel: `Linhas da parcela de rendimentos de PJ, lucros e dividendos e Simples na renda dos centis 90 a 99, ${nome}`,
+    ariaDescription: "Os valores por declaração estão na aba Tabela."
+  }));
+}
+```
+
+## Tabela
+
+```{ojs}
+tabela({
+  linhas: gruposGeo.filter((d) => d.grupo === "P90-99").sort((a, b) => a.year - b.year),
+  legenda: `Centis 90 a 99, ${nome}: valores médios por declaração em R$ de 2024`,
+  colunas: [
+    { id: "year", rotulo: "Ano", cabecalhoLinha: true },
+    { id: "renda_media_real", rotulo: "Renda RB4", numerica: true, formatar: brl },
+    { id: "pj_medio_real", rotulo: "Rendimentos de PJ", numerica: true, formatar: brl },
+    { id: "simples_medio_real", rotulo: "Simples", numerica: true, formatar: brl },
+    { id: "dividendos_medio_real", rotulo: "Lucros e dividendos", numerica: true, formatar: brl }
+  ]
+})
+```
+
+:::
+
+<p class="nota-grafico">As tabelas não acompanham pessoas: a troca é de composição do grupo, não de indivíduos que trocaram salário por Simples. O universo de declarações cresceu 13% em 2022, o que muda quem está nos centis 90 a 99.</p>
+
+:::
+
+## Estados {#estados}
+
+::: {.cartao-explorar}
+
+```{ojs}
+cabecalhoCartao({
+  titulo: `Simples na renda dos centis 90 a 99 de cada UF, ${primeiroAno} e ${ano}`, id: "titulo-simples-ufs",
+  csv: {
+    linhas: () => ufs.filter((d) => d.year === ano || d.year === primeiroAno).map((d) => ({
+      ano: d.year, uf: d.geo_name, simples: d.simples_share, pj: d.pj_share, recebedores: d.recebedores_share
+    })),
+    colunas: [
+      { id: "ano", rotulo: "Ano" }, { id: "uf", rotulo: "UF" }, { id: "simples", rotulo: "Simples_parcela_RB4_P90_99" },
+      { id: "pj", rotulo: "PJ_parcela_RB4_P90_99" }, { id: "recebedores", rotulo: "Declaracoes_com_Simples_parcela" }
+    ],
+    arquivo: `irpf-centis-simples-ufs-${ano}.csv`
+  }
+})
+```
+
+<p class="nota-grafico">Centis internos a cada UF. Ponto cinza: primeiro ano da série; ponto em cor: ano escolhido.</p>
+
+```{ojs}
+//| output: false
+porUf = (() => {
+  const base = new Map(ufs.filter((d) => d.year === primeiroAno).map((d) => [d.geo_code, d]));
+  return ufs.filter((d) => d.year === ano).map((d) => ({
+    rotulo: d.geo_name, inicio: base.get(d.geo_code)?.simples_share ?? null, fim: d.simples_share,
+    pj: d.pj_share, recebedores: d.recebedores_share
+  }));
+})()
+```
+
+::: {.panel-tabset}
+
+## Gráfico
+
+```{ojs}
+el("div", { class: "grafico-explorar" }, halteres(porUf, {
+  rotuloX: "Parcela da renda dos centis 90 a 99", largura: larguraGrafico(width), interativo: true,
+  tip: (d) => `${d.rotulo}: ${pct(d.inicio)} em ${primeiroAno}, ${pct(d.fim)} em ${ano}`,
+  ariaLabel: `Halteres da parcela do Simples na renda dos centis 90 a 99 por UF, ${primeiroAno} e ${ano}`,
+  ariaDescription: "As UFs estão em ordem decrescente do valor no ano escolhido. Os valores estão na aba Tabela."
+}))
+```
+
+## Tabela
+
+```{ojs}
+tabela({
+  linhas: [...porUf].sort((a, b) => b.fim - a.fim),
+  legenda: `Centis 90 a 99 de cada UF, ${primeiroAno} e ${ano}`,
+  colunas: [
+    { id: "rotulo", rotulo: "UF", cabecalhoLinha: true },
+    { id: "inicio", rotulo: `Simples, ${primeiroAno}`, numerica: true, formatar: pct },
+    { id: "fim", rotulo: `Simples, ${ano}`, numerica: true, formatar: pct },
+    { id: "pj", rotulo: `Rendimentos de PJ, ${ano}`, numerica: true, formatar: pct },
+    { id: "recebedores", rotulo: `Declarações com Simples, ${ano}`, numerica: true, formatar: pct }
+  ]
+})
+```
+
+:::
+
+:::
+
+```{ojs}
+rodape({
+  notas: [
+    "Rendimento do Simples: lucro distribuído isento ao sócio ou titular de microempresa ou empresa de pequeno porte optante pelo Simples Nacional, sem pró-labore, aluguéis e serviços. O pró-labore é tributável e fica nos rendimentos de pessoa jurídica. A coluna mistura remuneração do trabalho e do capital.",
+    "Na ordenação pelo Simples, cerca de 94% das declarações têm valor zero e ficam empatadas. O grupo onde começam os valores positivos mistura quem recebe e quem não recebe; por isso o número de declarações com Simples é uma estimativa, com faixa no texto.",
+    "Os grupos do topo da ordenação pelo Simples incluem declarações com valores muito acima do teto de faturamento do regime (R$ 4,8 milhões por ano), que devem ser erros de declaração ou rendimentos de outra natureza. Por isso o 0,01% não aparece isolado. A Receita exclui da Tabela X as declarações com mais de R$ 100 milhões.",
+    brasil.inclui_imposto_exclusivo
+      ? "Carga: imposto do ajuste anual mais o imposto exclusivo na fonte estimado, sobre a renda RB4 acrescida desse imposto."
+      : "Carga: imposto devido no ajuste anual sobre a renda RB4, sem o imposto exclusivo na fonte. O assalariado de comparação segue a mesma regra, sem o imposto do 13º.",
+    `Com IRPJ e CSLL: acrescenta o imposto da empresa atribuído ao lucro distribuído, ${pctCurto(brasil.premissas.irpj_csll_simples)} para o Simples e ${pctCurto(brasil.premissas.irpj_csll_dividendos)} para os demais lucros e dividendos (Gobetti, 2024 e 2025). São médias, e a carga do Simples varia com o anexo e a faixa de faturamento.`,
+    "Assalariado: imposto legal de quem só tem salário, com 13 salários por ano, contribuição ao INSS até o teto ou desconto simplificado, o que for maior. É um cálculo, não uma observação.",
+    "Em 2023, a Tabela X de São Paulo não foi divulgada: a parcela de declarações com Simples de SP fica sem valor nesse ano.",
+    notaUnidade
+  ],
+  fonte: fonteReceita
+})
+```
+
+```{ojs}
+blocoConceitos({
+  conceitos: [g.itemConceito("RB4"), g.itemConceito("RB9")].filter(Boolean),
+  extras: [
+    {
+      termo: "Centis 90 a 99",
+      resumo: "Os nove centésimos logo abaixo do 1% mais rico na ordenação RB4: o meio-alto da distribuição, onde o Simples pesa mais."
+    },
+    {
+      termo: "Recebedores",
+      resumo: "Declarações com rendimento do Simples maior que zero, estimadas a partir dos grupos da ordenação RB9."
+    }
+  ]
+})
+```

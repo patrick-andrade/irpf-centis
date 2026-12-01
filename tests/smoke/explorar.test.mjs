@@ -235,6 +235,7 @@ const paginas = [
   { caminho: "explorar/topos.html?geo=SP&ano=2023", titulo: "#titulo-topos", espera: /São Paulo/ },
   { caminho: "explorar/estados.html?ano=2018&ind=top_1_share", titulo: "#titulo-estados", espera: /Participação do top 1%, 2018/ },
   { caminho: "explorar/rendimentos.html?geo=SP&ano=2023&grupo=exempt", titulo: "#titulo-rendimentos", espera: /Alíquota efetiva média/ },
+  { caminho: "explorar/simples.html?geo=SC&ano=2024", titulo: "#titulo-simples-centis", espera: /Santa Catarina, 2024/ },
   { caminho: "explorar/bens.html?geo=BR&ano=2024", titulo: "#titulo-bens", espera: /Patrimônio médio/ },
   { caminho: "explorar/dividas.html?geo=AC&ano=2022", titulo: "#titulo-dividas", espera: /Dívida média/ }
 ];
@@ -366,8 +367,8 @@ test("Fontes: confronto com a literatura, fichas e acessibilidade", async () => 
 test("Links internos resolvem, inclusive as âncoras do glossário", async () => {
   const origens = [
     "index.html", "glossario.html", "explorar/index.html", "explorar/evolucao.html", "explorar/topos.html",
-    "explorar/rendimentos.html", "explorar/bens.html", "explorar/dividas.html", "explorar/estados.html", "explorar/dados.html",
-    "fontes/index.html"
+    "explorar/rendimentos.html", "explorar/simples.html", "explorar/bens.html", "explorar/dividas.html", "explorar/estados.html",
+    "explorar/dados.html", "fontes/index.html"
   ];
   const vistos = new Map();
   for (const origem of origens) {

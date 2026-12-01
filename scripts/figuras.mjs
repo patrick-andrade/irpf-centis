@@ -13,9 +13,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
-import { series, curvaPercentil, curvaTopo } from "../js/graficos.js";
+import { series, curvaPercentil, curvaTopo, cargaPorRenda } from "../js/graficos.js";
 import { paraLinhas } from "../js/dados.js";
-import { coresOrdinais } from "../js/tokens.js";
+import { coresOrdinais, corDestaque } from "../js/tokens.js";
 import { codigosTopo } from "../js/marcas.js";
 import { ultimosPontos } from "../js/marcas.js";
 
@@ -28,6 +28,8 @@ const topos = ler("explorar", "dados", "topos.json");
 const rendimentosBR = ler("explorar", "dados", "rendimentos", "BR.json");
 const direto = ler("explorar", "dados", "patrimonio-direto.json");
 const aliquotaGrupos = ler("reports", "dados", "aliquota-grupos.json");
+const simplesBR = ler("explorar", "dados", "simples", "BR.json");
+const simplesBrasil = ler("explorar", "dados", "simples-brasil.json");
 
 const metricas = paraLinhas(evolucao.metricas);
 const semTopo = paraLinhas(evolucao.sem_topo);
@@ -179,6 +181,45 @@ const figuras = [
         titulo: "O grupo do top 0,01% altera a série do Gini",
         subtitulo: "RB4 com todos os grupos e sem o grupo 120, Brasil.",
         nota: "O grupo 120 reúne 0,01% das declarações. Valores de 2018 conferidos contra o arquivo oficial; ver Limitações."
+      });
+    }
+  },
+  {
+    arquivo: "f10-simples-centis.svg",
+    desenhar: (document) => {
+      const c = paraLinhas(simplesBR.centis);
+      const anos = [...new Set(c.map((d) => d.year))].sort((a, b) => a - b);
+      const [primeiro, ultimo] = [anos[0], anos[anos.length - 1]];
+      const doAno = (ano) => c.filter((d) => d.year === ano && d.bin_code <= 99).sort((a, b) => a.share_upper - b.share_upper);
+      return curvaPercentil(doAno(ultimo), {
+        document, largura: LARGURA, alturaPainel: ALTURA, y: "simples_share", eixo: "participacao",
+        rotuloY: "Parcela da renda RB4", referencia: doAno(primeiro),
+        titulo: `O Simples ganhou peso no meio-alto da distribuição`,
+        subtitulo: `Rendimentos do Simples / renda RB4 do grupo, Brasil. Linha cheia: ${ultimo}; tracejada: ${primeiro}.`,
+        nota: "Rendimento de sócio ou titular de empresa do Simples, sem pró-labore. O último 1% fica sombreado."
+      });
+    }
+  },
+  {
+    arquivo: "f11-simples-carga.svg",
+    desenhar: (document) => {
+      const g = paraLinhas(simplesBrasil.grupos_rb9);
+      const ano = Math.max(...g.map((d) => d.year));
+      const linhas = g.filter((d) => d.year === ano && d.bin_code !== 100);
+      const tipos = [
+        ["Simples: IRPF", "aliq_pf"],
+        ["Simples: com IRPJ e CSLL", "aliq_total"],
+        ["RB4, mesma renda", "rb4_aliq_total"],
+        ["Assalariado, mesma renda", "aliq_assalariado"]
+      ];
+      const paleta = new Map(tipos.map(([s], i) => [s, corDestaque(4)[i]]));
+      const d = tipos.flatMap(([serie, coluna]) => linhas.map((x) => ({ renda: x.renda_media_real, valor: x[coluna], serie })));
+      return cargaPorRenda(d, {
+        document, largura: LARGURA, alturaPainel: ALTURA, cor: paleta,
+        rotuloX: "Renda média do grupo (R$ de 2024, escala log)", rotuloY: "Carga sobre a renda",
+        titulo: "Sócios do Simples pagam a mesma carga baixa em toda a escala de renda",
+        subtitulo: `Grupos da ordenação pelo Simples (RB9), Brasil, ${ano}.`,
+        nota: "Com IRPJ e CSLL: imposto da empresa atribuído ao lucro distribuído (6,4% no Simples, 17% nos demais). RB4, mesma renda: grupo da RB4 com renda média mais próxima, com IRPJ e CSLL. Assalariado: cálculo do imposto legal."
       });
     }
   }

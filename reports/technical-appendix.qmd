@@ -70,6 +70,94 @@ A medida complementar $\tau_i^{c}$ soma ao numerador e ao denominador o IRPJ e a
 
 Sob RB4, que inclui rendimentos isentos, a curva mede a carga sobre a renda ampla declarada [@gobetti_orair2017]. A medida principal só é definida nos conceitos que contêm os rendimentos exclusivos (RB2, RB3 e RB4). Grupos com renda nula ou negativa, ou com imposto acima da renda, recebem `NA`. Como toda medida deste projeto, trata-se de médias de grupos.
 
+## Rendimentos do Simples
+
+A seção sobre o Simples no relatório e a página Sócios do Simples usam duas
+ordenações das mesmas declarações.
+
+- **Ordenação RB4.** A parcela do Simples em cada grupo é a soma da coluna de
+  rendimento de sócio ou titular do Simples dividida pela renda RB4 publicada do
+  grupo. Os rendimentos de pessoa jurídica somam titular e dependentes e incluem
+  o pró-labore.
+- **Ordenação RB9 (Tabela X).** As declarações são ordenadas pelo próprio
+  rendimento do Simples. A renda de cada grupo é a RB4 reconstruída pelas
+  colunas: tributáveis, exclusivos (com os rendimentos recebidos acumuladamente)
+  e isentos. De 2022 a 2024 a reconstrução coincide com a RB4 publicada; de 2017
+  a 2021 ela fica 0,8% a 0,9% abaixo no total, com diferença concentrada nos
+  centis 6 a 25.
+- **Recebedores.** Cerca de 94% das declarações têm Simples igual a zero. Elas
+  ficam empatadas na ordenação RB9, numa ordem que não segue a renda. O grupo em
+  que começam os valores positivos mistura recebedores e não recebedores, com
+  $n$ declarações, soma $S$ e limite superior $b$. A estimativa mínima supõe
+  todos os recebedores desse grupo no limite ($S/b$). A central supõe valores
+  uniformes entre zero e o limite ($2S/b$). A máxima conta o grupo inteiro.
+- **Acima de um limiar.** Dentro do grupo que contém o limiar, declarações e
+  valores são interpolados linearmente entre os limites do grupo. No grupo
+  aberto do topo não há estimativa.
+- **Carga.** A carga é o imposto devido no ajuste mais o imposto exclusivo
+  estimado, quando a tabela de alíquota efetiva o traz, dividido pela renda
+  acrescida desse imposto. A camada corporativa atribui ao sócio o IRPJ e a CSLL
+  da empresa: $\text{valor} \times t / (1-t)$. Usa $t = 6{,}4\%$ para o Simples
+  [@gobetti2024, Tabela 5] e $t = 17\%$ para os demais lucros e dividendos
+  [@gobetti2025]. As premissas ficam em `config/schema/simples-premissas.csv`.
+- **Assalariado puro.** É o imposto legal de quem recebe só salário, com 13
+  salários por ano. A base do ajuste é de 12 salários, menos o maior entre a
+  contribuição do empregado ao INSS (11% até o teto de cada ano) e o desconto
+  simplificado. O 13º paga a mesma alíquota média quando a carga inclui o
+  imposto exclusivo. As tabelas ficam em `config/schema/irpf-tabela-anual.csv`.
+- **Grupo da RB4 de mesma renda.** É a folha da ordenação RB4 com a renda média
+  mais próxima, em razão logarítmica, sob a mesma definição de carga.
+
+```{r}
+#| include: false
+source("../R/formatos.R", encoding = "UTF-8")
+source("../R/harmonization.R", encoding = "UTF-8")
+source("../R/simples.R", encoding = "UTF-8")
+tem_simples <- nrow(data$bins) > 0L
+if (tem_simples) {
+  ap_r <- simples_recebedores(data$bins)
+  ap_9 <- simples_grupos_rb9(data$bins, data$components, data$effective_tax)
+  ap_g <- simples_grupos_rb4(data$bins, data$components)
+}
+```
+
+```{r}
+#| results: asis
+if (tem_simples && 2022 %in% ap_r$year) {
+  r22 <- ap_r[ap_r$geo_code == "BR" & ap_r$year == 2022, ]
+  t22 <- ap_9[ap_9$year == 2022 & ap_9$bin_code == 110, ]
+  total22 <- ap_g$simples_total_real[ap_g$geo_code == "BR" & ap_g$year == 2022 & ap_g$grupo == "Total"] /
+    unique(data$bins$deflator_to_2024[data$bins$year == 2022])[[1]]
+  confronto <- data.frame(
+    Medida = c(
+      "Declarações com rendimento do Simples",
+      "Rendimentos do Simples declarados (R$ bi nominais)",
+      "Declarações com Simples acima de R$ 234 mil",
+      "Parcela do Simples dessas declarações",
+      "Milésimo superior da ordenação pelo Simples: declarações",
+      "Milésimo superior: carga com IRPJ e CSLL atribuídos"
+    ),
+    `Gobetti` = c("2.224.609", "222,5", "230 mil", "52%", "38,4 mil", "7,4%"),
+    `Este estudo` = c(
+      sprintf("%s (faixa de %s a %s)", fmt_count(r22$recebedores), fmt_count(r22$recebedores_min), fmt_count(r22$recebedores_max)),
+      fmt_index(total22 / 1e9, 0.1),
+      sprintf("%s mil", fmt_count(r22$acima_alto / 1e3)),
+      fmt_share(r22$acima_alto_share, 1),
+      sprintf("%s mil", fmt_index(t22$contributors / 1e3, 0.1)),
+      fmt_share(t22$aliq_total, 0.1)
+    ),
+    check.names = FALSE
+  )
+  print(knitr::kable(
+    confronto, format = "pipe", align = c("l", "r", "r"),
+    caption = "Ordenação pelo Simples em 2022: números de Gobetti (2024, Tabela 6; 2025, Tabelas 15 e 16) e deste estudo"
+  ))
+  cat("\n\nO milésimo de @gobetti2024 tem 38,4 mil declarações porque os percentis dele somam 38,4 milhões; a versão da planilha de 2022 usada aqui (abril de 2025) tem 40,6 milhões de declarações e o mesmo número de recebedores. A diferença no total do Simples, de 1,5%, deve vir da mesma revisão.",
+      if (!simples_tem_exclusivo(data$effective_tax)) "A carga deste estudo considera só o imposto do ajuste anual; a de Gobetti inclui o imposto exclusivo na fonte." else "",
+      "\n")
+}
+```
+
 ## Interpolação de Pareto generalizada (trabalho futuro)
 
 As participações de topo somam grupos disjuntos divulgados, sem modelo intragrupo. A literatura de tabulações fiscais recomenda interpolação de Pareto generalizada [@blanchet_fournier_piketty2022; @wid_dina2024] para recuperar a curva completa e reduzir o viés de agrupamento; a adoção dessa técnica permanece na agenda de pesquisa do projeto. As estimativas brasileiras de topo com dados tributários seguem @medeiros_souza_castro2015, @morgan2017 e @souza2018 como referências de comparação.

@@ -1,7 +1,7 @@
 // Peças repetidas entre as páginas Explorar: opções dos seletores, textos do
 // glossário, cabeçalho de cartão com ações. Cada página .qmd fica só com o que
 // é dela.
-import { el, botao, ajuda, leitura } from "./interface.js";
+import { el, botao, ajuda, leitura, legendaLinhas } from "./interface.js";
 import { curvaPercentil, curvaTopo } from "./graficos.js";
 import { codigosTopo } from "./marcas.js";
 import { notaTopoOrdinal } from "./textos.js";
@@ -91,16 +91,20 @@ export function larguraGrafico(largura, fracao = 1) {
 // ficam na aba Tabela, para quem não usa o ponteiro.
 export function parCurvas({
   dados, y, eixo, rotuloY, rotuloX = "Posição na distribuição de renda (limite superior do grupo)",
-  formatar, descricao, largura, alturaPainel = 240, ariaPrincipal, ariaTopo
+  formatar, descricao, largura, alturaPainel = 240, ariaPrincipal, ariaTopo,
+  referencia = null, legenda = null
 }) {
   const definido = (d) => Number.isFinite(d[y]);
   const principal = dados.filter((d) => d.bin_code <= 99).sort((a, b) => a.share_upper - b.share_upper);
   const topo = dados.filter((d) => codigosTopo.includes(d.bin_code)).sort((a, b) => a.share_upper - b.share_upper);
+  // Série de referência (outro ano): mesma divisão, linha cinza tracejada.
+  const refPrincipal = (referencia ?? []).filter((d) => d.bin_code <= 99).sort((a, b) => a.share_upper - b.share_upper);
+  const refTopo = (referencia ?? []).filter((d) => codigosTopo.includes(d.bin_code)).sort((a, b) => a.share_upper - b.share_upper);
   const frase = (nome, d) => (d && definido(d) ? `${nome}: ${descricao} ${formatar(d[y])}` : "");
   const dica = "Passe o cursor ou toque no gráfico para ler os valores; eles também estão na aba Tabela.";
 
   const g1 = curvaPercentil(principal, {
-    y, eixo, rotuloY, rotuloX, largura, alturaPainel, interativo: true,
+    y, eixo, rotuloY, rotuloX, largura, alturaPainel, interativo: true, referencia: refPrincipal,
     tip: (d) => frase(nomeGrupoPercentil(d.share_upper), d), ariaLabel: ariaPrincipal,
     ariaDescription: "O último 1% fica sombreado e é detalhado no gráfico seguinte. Os valores estão na aba Tabela."
   });
@@ -108,14 +112,15 @@ export function parCurvas({
   g1.addEventListener("input", () => l1.atualizar(g1.value ? frase(nomeGrupoPercentil(g1.value.share_upper), g1.value) : ""));
 
   const g2 = curvaTopo(topo, {
-    y, eixo, rotuloY, largura, alturaPainel, interativo: true,
+    y, eixo, rotuloY, largura, alturaPainel, interativo: true, referencia: refTopo,
     tip: (d) => frase(nomeGrupoPercentil(null, d.__posicao), d), ariaLabel: ariaTopo,
     ariaDescription: "O primeiro ponto é o centil 99, de referência; os demais são os 19 grupos do top 1%, cada um com a mesma largura. Os valores estão na aba Tabela."
   });
   const l2 = leitura({ dica });
   g2.addEventListener("input", () => l2.atualizar(g2.value ? frase(nomeGrupoPercentil(null, g2.value.__posicao), g2.value) : ""));
 
-  return el("div", {},
+  const chave = legenda ? legendaLinhas([{ rotulo: legenda.atual, tracejado: false }, { rotulo: legenda.referencia, tracejado: true }]) : null;
+  return el("div", {}, chave,
     principal.length ? [el("div", { class: "grafico-explorar" }, g1), l1] : el("p", {}, "Sem valores para a seleção."),
     el("p", { class: "nota-grafico" }, notaTopoOrdinal),
     topo.length ? [el("div", { class: "grafico-explorar" }, g2), l2] : el("p", {}, "Sem valores no topo para a seleção."));

@@ -7,7 +7,7 @@ import { quantile } from "d3";
 import { cores, fonte, tamanhos, corDestaque, corOrdinal } from "./tokens.js";
 import { eixoIndice, eixoParticipacao, eixoDinheiro, eixoAno } from "./escalas.js";
 import { marca2018, marca2023, rotularNoFim, rotularExtremos, linhaZero, cabecalho, eixoOrdinalTopo } from "./marcas.js";
-import { indice, percentual } from "./formatos.js";
+import { indice, percentual, dinheiro } from "./formatos.js";
 
 const finito = (v) => typeof v === "number" && Number.isFinite(v);
 
@@ -139,7 +139,7 @@ export function series(dados, {
 // Curva ao longo dos percentis (até o centésimo 99), com o último 1% sombreado:
 // o detalhe do topo fica no gráfico seguinte, em eixo ordinal.
 export function curvaPercentil(dados, {
-  x = "share_upper", y, eixo = "aliquota", rotuloY = null,
+  x = "share_upper", y, eixo = "aliquota", rotuloY = null, referencia = null,
   rotuloX = "Posição na distribuição (limite superior do grupo)",
   faixaTopo = true, anotacaoTopo = null, zero = true, cor = corDestaque(1)[0],
   largura = 640, alturaPainel = 240, margemEsquerda = null,
@@ -147,7 +147,8 @@ export function curvaPercentil(dados, {
   interativo = false, tip = null, ariaLabel = null, ariaDescription = null, document
 } = {}) {
   const pontos = dados.filter((d) => finito(d[x]));
-  const valoresY = pontos.map((d) => d[y]).filter(finito);
+  const ref = (referencia ?? []).filter((d) => finito(d[x]));
+  const valoresY = [...pontos, ...ref].map((d) => d[y]).filter(finito);
   const eixoY = eixoValor(eixo, eixo === "dinheiro" || eixo === "indice" ? [0, ...valoresY] : valoresY, {
     rotulo: rotuloY, ...(eixo === "indice" ? { spanMin: 0.1 } : {})
   });
@@ -159,6 +160,7 @@ export function curvaPercentil(dados, {
       fill: cores.textoSuave, fontSize: tamanhos.nota, lineHeight: 1.2
     })] : []),
     ...(zero ? [linhaZero()] : []),
+    ...linhaReferencia(ref, { x, y }),
     // Valores ausentes (renda nula do grupo) ficam como lacuna na linha.
     Plot.line(pontos, { x, y: (d) => (finito(d[y]) ? d[y] : NaN), stroke: cor, strokeWidth: 2 }),
     ...(interativo ? [Plot.tip(pontos.filter((d) => finito(d[y])), Plot.pointerX({ x, y, title: tip }))] : [])
@@ -172,17 +174,19 @@ export function curvaPercentil(dados, {
 // Topo em eixo ordinal de largura igual: o centil 99 (de 98% a 99%), como
 // referência, e os 19 grupos disjuntos do top 1%.
 export function curvaTopo(dados, {
-  x = "share_upper", y, eixo = "aliquota", rotuloY = null,
+  x = "share_upper", y, eixo = "aliquota", rotuloY = null, referencia = null,
   rotuloX = "Percentil de renda (limite superior de cada grupo divulgado)",
   rotularPicoUltimo = false, formatar = null, zero = true, cor = corDestaque(1)[0],
   largura = 640, alturaPainel = 240, margemEsquerda = null,
   titulo = null, subtitulo = null, nota = null,
   interativo = false, tip = null, ariaLabel = null, ariaDescription = null, document
 } = {}) {
-  const eixoX = eixoOrdinalTopo(dados.map((d) => d[x]));
-  const pontos = dados.filter((d) => finito(d[x])).map((d) => ({ ...d, __posicao: eixoX.rotular(d[x]) }));
+  const eixoX = eixoOrdinalTopo([...dados, ...(referencia ?? [])].map((d) => d[x]));
+  const posicionar = (lista) => lista.filter((d) => finito(d[x])).map((d) => ({ ...d, __posicao: eixoX.rotular(d[x]) }));
+  const pontos = posicionar(dados);
+  const ref = posicionar(referencia ?? []);
   const definidos = pontos.filter((d) => finito(d[y]));
-  const valoresY = definidos.map((d) => d[y]);
+  const valoresY = [...definidos, ...ref].map((d) => d[y]).filter(finito);
   const eixoY = eixoValor(eixo, eixo === "dinheiro" || eixo === "indice" ? [0, ...valoresY] : valoresY, {
     rotulo: rotuloY, ...(eixo === "indice" ? { spanMin: 0.1 } : {})
   });
@@ -196,6 +200,7 @@ export function curvaTopo(dados, {
   }
   const marcas = [
     ...(zero ? [linhaZero()] : []),
+    ...linhaReferencia(ref, { x: "__posicao", y }),
     Plot.line(pontos, { x: "__posicao", y: (d) => (finito(d[y]) ? d[y] : NaN), stroke: cor, strokeWidth: 2 }),
     Plot.dot(definidos, { x: "__posicao", y, fill: cor, r: 3 }),
     ...(pico ? [Plot.text([pico], {
@@ -278,4 +283,75 @@ export function mapaUF(malha, valorPorUf, {
   });
   svg.classes = classes;
   return svg;
+}
+
+// Linha de referência (outro ano, por exemplo) atrás da série principal: cinza
+// e tracejada, sem pontos nem dica. A legenda fica com quem chama o gráfico.
+export function linhaReferencia(pontos, { x, y }) {
+  if (!pontos?.length) return [];
+  return [Plot.line(pontos, {
+    x, y: (d) => (finito(d[y]) ? d[y] : NaN), stroke: cores.contexto, strokeWidth: 1.5, strokeDasharray: "5,4"
+  })];
+}
+
+// Uma linha por série ao longo da renda média dos grupos, em escala log: a
+// carga de grupos com rendas de R$ 100 mil a R$ 5 milhões no mesmo eixo.
+export function cargaPorRenda(dados, {
+  x = "renda", y = "valor", z = "serie", cor = null, rotuloX = null, rotuloY = null, rotulos = true,
+  largura = 640, alturaPainel = 260, titulo = null, subtitulo = null, nota = null,
+  interativo = false, tip = null, ariaLabel = null, ariaDescription = null, document
+} = {}) {
+  const pontos = dados.filter((d) => finito(d[x]) && d[x] > 0 && finito(d[y]));
+  const grupos = [...new Set(pontos.map((d) => d[z]))];
+  const paleta = corDestaque(Math.max(grupos.length, 1));
+  const corDe = cor instanceof Map ? (g) => cor.get(g) ?? cores.contexto : (g) => paleta[grupos.indexOf(g)] ?? cores.contexto;
+  const eixoY = eixoParticipacao(pontos.map((d) => d[y]), { rotulo: rotuloY });
+  const xs = pontos.map((d) => d[x]);
+  const minimo = Math.min(...xs) / 1.15;
+  const maximo = Math.max(...xs) * 1.15;
+  const candidatos = [5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7];
+  // Sem rótulos no fim (`rotulos: false`), quem chama põe a legenda fora do
+  // painel, e a largura toda fica para os dados.
+  const larguraRotulos = rotulos ? Math.max(0, ...grupos.map((t) => larguraTexto(t))) + 14 : 20;
+  const marcas = [
+    Plot.line(pontos, { x, y, z, stroke: (d) => corDe(d[z]), strokeWidth: 2 }),
+    Plot.dot(pontos, { x, y, fill: (d) => corDe(d[z]), r: 3 }),
+    ...(rotulos ? rotularNoFim(pontos, { x, y, z, cor: (d) => corDe(d[z]) }) : []),
+    ...(interativo ? [Plot.tip(pontos, Plot.pointer({ x, y, stroke: (d) => corDe(d[z]), title: tip }))] : [])
+  ];
+  return plotar({
+    marcas,
+    x: {
+      type: "log", domain: [minimo, maximo], ticks: candidatos.filter((t) => t >= minimo && t <= maximo),
+      tickFormat: dinheiro({ precisao: 1 }), label: rotuloX, labelArrow: "none", grid: true
+    },
+    y: eixoY, largura, alturaPainel,
+    margens: { left: margemPara(eixoY), right: larguraRotulos },
+    folgaEixoX: rotuloX ? 40 : 26, cabecalhoTexto: { titulo, subtitulo, nota }, ariaLabel, ariaDescription, document
+  });
+}
+
+// Halteres: o mesmo indicador em dois anos, uma linha por categoria, na ordem
+// do valor final. Cinza no ano de partida, cor de destaque no de chegada.
+export function halteres(dados, {
+  y = "rotulo", x1 = "inicio", x2 = "fim", rotuloX = null, largura = 640, alturaLinha = 18,
+  interativo = false, tip = null, ariaLabel = null, ariaDescription = null, document
+} = {}) {
+  const pontos = dados.filter((d) => finito(d[x1]) || finito(d[x2]));
+  const ordem = [...pontos].sort((a, b) => (b[x2] ?? -Infinity) - (a[x2] ?? -Infinity)).map((d) => d[y]);
+  const eixoX = eixoParticipacao(pontos.flatMap((d) => [d[x1], d[x2]]).filter(finito), { rotulo: rotuloX });
+  const cor = corDestaque(1)[0];
+  const marcas = [
+    Plot.ruleY(pontos.filter((d) => finito(d[x1]) && finito(d[x2])), { y, x1, x2, stroke: cores.grade, strokeWidth: 2 }),
+    Plot.dot(pontos.filter((d) => finito(d[x1])), { x: x1, y, fill: cores.contexto, r: 3.5 }),
+    Plot.dot(pontos.filter((d) => finito(d[x2])), { x: x2, y, fill: cor, r: 4.5 }),
+    ...(interativo ? [Plot.tip(pontos, Plot.pointerY({ x: x2, y, title: tip }))] : [])
+  ];
+  const esquerda = Math.min(200, Math.max(...ordem.map((t) => larguraTexto(t, 12)), 24) + 12);
+  return plotar({
+    marcas, x: { ...eixoX, grid: true }, y: { type: "point", domain: ordem, label: null, tickSize: 0, padding: 0.6 },
+    largura, alturaPainel: Math.max(ordem.length, 1) * alturaLinha,
+    margens: { left: esquerda, right: 24, top: 8 }, folgaEixoX: rotuloX ? 40 : 26,
+    ariaLabel, ariaDescription, document
+  });
 }

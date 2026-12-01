@@ -139,5 +139,16 @@ list(
       write_report_figure_data(effective_tax)
     },
     format = "file"
+  ),
+  # Página Sócios do Simples (explorar/simples.qmd) e seção do relatório:
+  # explorar/dados/simples/<geo>.json e explorar/dados/simples-brasil.json.
+  tar_target(
+    simples_site_data,
+    {
+      quality_gate
+      derived_quality_gate
+      write_simples_site_data(distribution_bins, income_components, effective_tax)
+    },
+    format = "file"
   )
 )
