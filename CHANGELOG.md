@@ -13,6 +13,16 @@ O formato segue *Keep a Changelog* e as versões públicas usarão versionamento
 - **Contratos novos:** `config/schema/simples-premissas.csv` (IRPJ e CSLL atribuídos e limiares) e `config/schema/irpf-tabela-anual.csv` (tabela anual do ajuste e teto do INSS, 2017–2024).
 - **Correção:** a coluna "Rendimentos recebidos acumuladamente" era lida como `rank_cumulative`, porque o padrão `acumulad` casava antes. Ela agora chega aos componentes como `accumulated_income`.
 
+### Página inicial narrativa e identidade "Manchete em verde"
+
+- **A página inicial conta os achados.** Cada achado ocupa uma tela, com o número de impacto, um título que completa a frase do número, um gráfico com chamadas e o link para a página Explorar correspondente. Os dois primeiros:
+  - a alíquota efetiva sobe até perto do topo e cai dentro dele;
+  - no 0,01% do topo, a maior parte da renda é isenta, e quase metade são lucros e dividendos.
+  
+  Os números do texto saem dos mesmos dados dos gráficos. A alíquota está marcada como provisória até o recálculo.
+- **Composição da renda por centil** em `explorar/dados/achados.json` (`R/achados.R`, alvo `site_achados`): parcela tributável na tabela, de tributação exclusiva, de lucros e dividendos e de outros isentos em cada grupo, Brasil, RB4.
+- **Nova identidade visual**, escolhida num protótipo com três direções. Os títulos e o texto usam Archivo, com o eixo de largura (servida pelo Google Fonts). A tinta é ardósia (#1C2126), os cinzas são frios e há um acento só, o verde-floresta (#0B6B4F, 6,5:1), que nos achados marca o que é isento. A condensada dos títulos sai do site; os PDFs continuam em Noto.
+
 ### Camada visual em Quarto + OJS
 
 A decisão e as medições estão na [ADR 0002](docs/decisions/0002-camada-visual-quarto-ojs.md).

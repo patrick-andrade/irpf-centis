@@ -14,10 +14,34 @@ export const cores = Object.freeze({
   contexto: "#737373",
   fundo: "#FFFFFF",
   semValor: "#EBEBEB",
-  // Ponta escura da rampa mako: o acento das páginas (links, foco, item
-  // ativo) sai da paleta dos gráficos, não de uma cor de marca à parte.
-  acento: "#3B2E5D"
+  // Verde-floresta das páginas (links, foco, item ativo): 6,5:1 contra o
+  // branco. É o mesmo verde que marca o isento nos achados da página inicial.
+  acento: "#0B6B4F"
 });
+
+// Página inicial (js/achados.js): cinza-ardósia para o contexto e verde para o
+// que é notícia. Tinta e cinzas acompanham styles/site.scss. A linha de
+// contexto (a subida da alíquota) é dado: fica acima de 3:1 (WCAG 1.4.11). As
+// camadas claras da composição ficam abaixo de 3:1, em segundo plano, cada uma
+// nomeada no gráfico ou na nota e separada das vizinhas pela fronteira escura.
+export const achados = Object.freeze({
+  tinta: "#1C2126",
+  textoSuave: "#4F5A63",
+  grade: "#DCE0E3",
+  referencia: "#7A858E",
+  fundo: "#FFFFFF",
+  contexto: "#7A858E",
+  destaque: "#0B6B4F",
+  tributavel: "#D9DEE1",
+  exclusiva: "#B6BEC4",
+  outros_isentos: "#8CC7B0",
+  dividendos: "#0B6B4F"
+});
+
+// Fonte das páginas do site (Archivo, servida pelo Google Fonts). Os gráficos
+// das páginas Explorar e as figuras dos PDFs seguem em `fonte` (Noto Sans,
+// que o Typst carrega de styles/fonts).
+export const fonteSite = '"Archivo", "Noto Sans", "Segoe UI", system-ui, sans-serif';
 
 // Okabe-Ito: segura para as formas comuns de daltonismo.
 export const destaque = Object.freeze([
