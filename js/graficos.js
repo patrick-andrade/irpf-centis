@@ -296,7 +296,7 @@ export function linhaReferencia(pontos, { x, y }) {
 // Uma linha por série ao longo da renda média dos grupos, em escala log: a
 // carga de grupos com rendas de R$ 100 mil a R$ 5 milhões no mesmo eixo.
 export function cargaPorRenda(dados, {
-  x = "renda", y = "valor", z = "serie", cor = null, rotuloX = null, rotuloY = null,
+  x = "renda", y = "valor", z = "serie", cor = null, rotuloX = null, rotuloY = null, rotulos = true,
   largura = 640, alturaPainel = 260, titulo = null, subtitulo = null, nota = null,
   interativo = false, tip = null, ariaLabel = null, ariaDescription = null, document
 } = {}) {
@@ -309,11 +309,13 @@ export function cargaPorRenda(dados, {
   const minimo = Math.min(...xs) / 1.15;
   const maximo = Math.max(...xs) * 1.15;
   const candidatos = [5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7];
-  const larguraRotulos = Math.max(0, ...grupos.map((t) => larguraTexto(t))) + 14;
+  // Sem rótulos no fim (`rotulos: false`), quem chama põe a legenda fora do
+  // painel, e a largura toda fica para os dados.
+  const larguraRotulos = rotulos ? Math.max(0, ...grupos.map((t) => larguraTexto(t))) + 14 : 20;
   const marcas = [
     Plot.line(pontos, { x, y, z, stroke: (d) => corDe(d[z]), strokeWidth: 2 }),
     Plot.dot(pontos, { x, y, fill: (d) => corDe(d[z]), r: 3 }),
-    ...rotularNoFim(pontos, { x, y, z, cor: (d) => corDe(d[z]) }),
+    ...(rotulos ? rotularNoFim(pontos, { x, y, z, cor: (d) => corDe(d[z]) }) : []),
     ...(interativo ? [Plot.tip(pontos, Plot.pointer({ x, y, stroke: (d) => corDe(d[z]), title: tip }))] : [])
   ];
   return plotar({

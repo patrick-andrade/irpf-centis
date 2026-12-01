@@ -114,3 +114,10 @@ test("halteres: categorias na ordem do valor final", () => {
   assert.deepEqual(rotulos, ["Santa Catarina", "Acre"]);
   assert.equal(svg.querySelectorAll("circle").length, 4);
 });
+
+test("carga por renda sem rótulos no fim: legenda fica com quem chama", () => {
+  const dados = [1e5, 1e6].flatMap((renda) => [{ renda, valor: 0.06, serie: "Simples" }]);
+  const svg = cargaPorRenda(dados, { document, rotulos: false, largura: 300 });
+  const textos = [...svg.querySelectorAll("text")].map((t) => t.textContent);
+  assert.ok(!textos.includes("Simples"));
+});

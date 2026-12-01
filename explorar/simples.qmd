@@ -173,7 +173,8 @@ cabecalhoCartao({
     linhas: () => rb9Ano.map((d) => ({
       ano: d.year, grupo: d.grupo, declaracoes: d.contributors, renda_media: d.renda_media_real, simples_medio: d.simples_medio_real,
       simples: d.simples_share_renda, pj: d.pj_share_renda, dividendos: d.dividendos_share_renda,
-      carga_irpf: d.aliq_pf, carga_irpj_simples: d.aliq_pf_simples, carga_total: d.aliq_total, assalariado: d.aliq_assalariado
+      carga_irpf: d.aliq_pf, carga_irpj_simples: d.aliq_pf_simples, carga_total: d.aliq_total, assalariado: d.aliq_assalariado,
+      rb4: d.rb4_aliq_total
     })),
     colunas: [
       { id: "ano", rotulo: "Ano" }, { id: "grupo", rotulo: "Grupo_RB9" }, { id: "declaracoes", rotulo: "Declaracoes" },
@@ -181,7 +182,8 @@ cabecalhoCartao({
       { id: "simples", rotulo: "Simples_parcela_renda" }, { id: "pj", rotulo: "PJ_parcela_renda" },
       { id: "dividendos", rotulo: "Dividendos_parcela_renda" }, { id: "carga_irpf", rotulo: "Carga_IRPF" },
       { id: "carga_irpj_simples", rotulo: "Carga_com_IRPJ_CSLL_Simples" }, { id: "carga_total", rotulo: "Carga_com_IRPJ_CSLL_total" },
-      { id: "assalariado", rotulo: "Carga_assalariado_mesma_renda" }
+      { id: "assalariado", rotulo: "Carga_assalariado_mesma_renda" },
+      { id: "rb4", rotulo: "Carga_RB4_mesma_renda_com_IRPJ_CSLL" }
     ],
     arquivo: `irpf-centis-simples-rb9-${ano}.csv`
   }
@@ -201,7 +203,8 @@ tabela({
     { id: "pj_share_renda", rotulo: "PJ na renda", numerica: true, formatar: pct },
     { id: "aliq_pf", rotulo: "Carga: IRPF", numerica: true, formatar: pct },
     { id: "aliq_total", rotulo: "Carga: com IRPJ e CSLL", numerica: true, formatar: pct },
-    { id: "aliq_assalariado", rotulo: "Assalariado com a mesma renda", numerica: true, formatar: pct }
+    { id: "aliq_assalariado", rotulo: "Assalariado com a mesma renda", numerica: true, formatar: pct },
+    { id: "rb4_aliq_total", rotulo: "RB4 com a mesma renda, com IRPJ e CSLL", numerica: true, formatar: pct }
   ]
 })
 ```
@@ -231,13 +234,17 @@ cabecalhoCartao({ titulo: `Carga sobre a renda por renda média do grupo, Brasil
   ];
   const paleta = new Map(tipos.map(([s], i) => [s, corDestaque(4)[i]]));
   const dados = tipos.flatMap(([serie, coluna]) => linhas.map((d) => ({ renda: d.renda_media_real, valor: d[coluna], serie, grupo: d.grupo })));
-  return el("div", { class: "grafico-explorar" }, cargaPorRenda(dados, {
+  // Legenda fora do painel: com rótulos no fim das linhas, o texto mais longo
+  // tomaria quase toda a largura em telas estreitas.
+  const legenda = el("ul", { class: "legenda-classes", "aria-label": "Séries do gráfico" }, tipos.map(([serie]) =>
+    el("li", {}, el("span", { class: "amostra", style: `background:${paleta.get(serie)}`, "aria-hidden": "true" }), serie)));
+  return el("div", {}, legenda, el("div", { class: "grafico-explorar" }, cargaPorRenda(dados, {
     cor: paleta, rotuloX: "Renda média do grupo da ordenação pelo Simples (R$ de 2024, escala log)", rotuloY: "Carga sobre a renda",
-    largura: larguraGrafico(width), interativo: true,
+    largura: larguraGrafico(width), interativo: true, rotulos: false,
     tip: (d) => `${d.grupo} · ${d.serie}: ${pct(d.valor)} (renda média de ${brl(d.renda)})`,
     ariaLabel: `Linhas da carga sobre a renda dos grupos da ordenação pelo Simples, comparada ao assalariado e à RB4 de mesma renda, Brasil, ${ano}`,
     ariaDescription: "Os valores estão na tabela da seção anterior."
-  }));
+  })));
 }
 ```
 
