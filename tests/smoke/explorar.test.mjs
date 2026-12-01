@@ -206,7 +206,7 @@ test("Relatórios: figuras SVG do módulo JS carregam, com texto alternativo", a
 test("Páginas de texto: sem rolagem horizontal em 375 px; tabelas rolam na própria região", async () => {
   const caminhos = [
     "reports/report.html", "reports/executive-summary.html", "reports/technical-appendix.html",
-    "docs/methodology.html", "docs/limitations.html", "docs/data-dictionary.html"
+    "docs/methodology.html", "docs/limitations.html", "docs/data-dictionary.html", "fontes/index.html"
   ];
   for (const caminho of caminhos) {
     const { pagina } = await abrir(caminho, { largura: 375 });
@@ -265,6 +265,16 @@ test("Topos: caixas com variação e frases de contagem", async () => {
   await pagina.close();
 });
 
+test("Topos: a comparação de 2024 com 2023 leva a ressalva de 2023", async () => {
+  const { pagina } = await abrir("explorar/topos.html?geo=BR&ano=2024");
+  await esperarGrafico(pagina);
+  const variacoes = await pagina.$$eval(".caixa-valor-variacao", (es) => es.map((e) => e.textContent));
+  assert.ok(variacoes.length > 0 && variacoes.every((v) => v.endsWith("ante 2023 (2023 atípico)")), variacoes.join(" | "));
+  const textos = await pagina.$$eval("svg[class^=plot] text", (ts) => ts.map((t) => t.textContent));
+  assert.ok(textos.includes("atípico"), "faixa de 2023 sem rótulo");
+  await pagina.close();
+});
+
 test("Estados: mapa com 27 UFs e ordem por nome na URL e na tabela", async () => {
   const { pagina } = await abrir("explorar/estados.html");
   await esperarGrafico(pagina);
@@ -316,7 +326,7 @@ test("Visão geral: caixas, cartões de pergunta e links para as páginas", asyn
   await pagina.close();
 });
 
-test("Dados: os quatro CSV completos existem e têm cabeçalho", async () => {
+test("Dados: os cinco CSV completos existem e têm cabeçalho", async () => {
   const { pagina } = await abrir("explorar/dados.html");
   await pagina.waitForSelector("a[href$='.csv']");
   const resultados = await pagina.$$eval("a[href$='.csv']", (as) => Promise.all(as.map(async (a) => {
@@ -324,11 +334,31 @@ test("Dados: os quatro CSV completos existem e têm cabeçalho", async () => {
     const texto = await r.text();
     return { href: a.getAttribute("href"), status: r.status, primeira: texto.split("\n")[0] };
   })));
-  assert.equal(resultados.length, 4);
+  assert.equal(resultados.length, 5);
   for (const r of resultados) {
     assert.equal(r.status, 200, r.href);
     assert.match(r.primeira, /^"?[a-z_]+"?,/, r.href);
   }
+  await pagina.close();
+});
+
+// Página de fontes: tabelas do confronto com a coluna do nosso valor, uma
+// ficha por fonte citada, sem violação grave de acessibilidade.
+test("Fontes: confronto com a literatura, fichas e acessibilidade", async () => {
+  const { pagina, problemas } = await abrir("fontes/index.html");
+  await pagina.waitForNetworkIdle({ idleTime: 300 }).catch(() => {});
+  const r = await pagina.evaluate(() => ({
+    cabecalhos: [...document.querySelectorAll("main table thead")].map((t) => t.textContent),
+    fichas: [...document.querySelectorAll("#confronto ol a[href]")].map((a) => a.href)
+  }));
+  assert.ok(r.cabecalhos.length >= 2, "esperava ao menos duas tabelas de confronto");
+  assert.ok(r.cabecalhos.every((c) => c.includes("Nosso valor")), r.cabecalhos.join(" | "));
+  // Cada linha do confronto aponta, na lista abaixo da tabela, para a ficha da
+  // fonte, dentro de fontes/.
+  const fora = r.fichas.filter((h) => !/\/fontes\/[a-z0-9_]+\.html$/.test(h));
+  assert.ok(r.fichas.length > 0 && fora.length === 0, fora.join(" "));
+  assert.deepEqual(await axe(pagina), []);
+  assert.deepEqual(problemas, []);
   await pagina.close();
 });
 
@@ -337,7 +367,8 @@ test("Dados: os quatro CSV completos existem e têm cabeçalho", async () => {
 test("Links internos resolvem, inclusive as âncoras do glossário", async () => {
   const origens = [
     "index.html", "glossario.html", "explorar/index.html", "explorar/evolucao.html", "explorar/topos.html",
-    "explorar/rendimentos.html", "explorar/simples.html", "explorar/bens.html", "explorar/dividas.html", "explorar/estados.html", "explorar/dados.html"
+    "explorar/rendimentos.html", "explorar/simples.html", "explorar/bens.html", "explorar/dividas.html", "explorar/estados.html",
+    "explorar/dados.html", "fontes/index.html"
   ];
   const vistos = new Map();
   for (const origem of origens) {

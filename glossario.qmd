@@ -12,7 +12,7 @@ source("R/utils.R", encoding = "UTF-8")
 source("R/glossario.R", encoding = "UTF-8")
 ```
 
-Os textos desta página vêm dos contratos de dados do projeto (`config/schema/`), os mesmos que alimentam as ajudas "?" das páginas [Explorar](explorar/index.html). Cada termo tem um endereço próprio para citação.
+Os textos desta página vêm dos contratos de dados do projeto (`config/schema/`), os mesmos que alimentam as ajudas "?" das páginas [Explorar](explorar/index.html). Cada termo tem um endereço próprio para citação. O que cada publicação citada mede, e como seus números se comparam aos deste estudo, está em [Fontes e literatura](fontes/index.qmd).
 
 ```{r}
 #| results: asis

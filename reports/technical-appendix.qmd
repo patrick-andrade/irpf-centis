@@ -46,7 +46,29 @@ Seguindo @gastwirth1972, além do limite inferior (trapézio sobre as médias), 
 
 ## Alíquota efetiva
 
-A alíquota efetiva média de cada grupo é $\tau_i = \text{imposto devido}_i / \text{renda}_i$, com a renda no conceito do próprio ranking. Sob RB4, que inclui rendimentos isentos e de tributação exclusiva, a curva mede a carga sobre a renda ampla declarada [@gobetti_orair2017]. Grupos com renda nula ou não divulgada recebem `NA`. Como toda medida deste projeto, trata-se de médias de grupos.
+A medida principal segue @fazenda_spe2025 (seção 2.1). Para o grupo $i$, com imposto devido no ajuste $D_i$, renda do conceito $R_i$ e imposto estimado sobre os rendimentos exclusivos $E_i$:
+
+$$\tau_i = \frac{D_i + E_i}{R_i + E_i}.$$
+
+Os rendimentos exclusivos vêm líquidos na fonte, por isso o imposto sobre cada componente $x$ é estimado com gross-up:
+
+- **13º salário:** $x\,t_i/(1-t_i)$, com $t_i = D_i / B_i$, a alíquota média do ajuste, e $B_i$ a base de cálculo.
+- **Aplicações financeiras, ganhos de capital, renda variável, JCP e outros exclusivos:** $x \cdot 0{,}15/0{,}85$.
+- **PLR:** a tabela exclusiva da PLR do ano aplicada ao valor médio por beneficiário, supondo que $n_i/8$ dos $n_i$ declarantes do grupo recebem PLR [@gobetti2025].
+- **Rendimentos recebidos acumuladamente:** sem imposto estimado, como no estudo de referência.
+
+Em 2023, as aplicações financeiras e os outros exclusivos do grupo $i$ são trocados, só nesta medida, por $x_i^{2022}\,(Z_i^{2023}/Z_i^{2022})$, em que $Z_i$ soma os demais rendimentos exclusivos e isentos do grupo, como em @fazenda_relatorio2025. A RB4 do denominador recebe a mesma correção. O motivo é a Lei 14.754/2023, que levou para aquele ano ganhos de vários anos.
+
+As premissas ficam em `config/schema/tax-assumptions.csv` e a tabela da PLR, em `config/schema/plr-table.csv`. Com elas, o projeto reproduz os valores da Fazenda para 2022, conferidos em teste automatizado:
+
+| Grupo | Valor reproduzido |
+|---|---|
+| Pico, no centésimo 94 | 11,8% |
+| 0,01% do topo | 5,67% |
+
+A medida complementar $\tau_i^{c}$ soma ao numerador e ao denominador o IRPJ e a CSLL atribuídos aos dividendos $V_i$, com alíquota efetiva média sobre o lucro $\kappa \approx 0{,}17$ [@gobetti2025]: $V_i\,\kappa/(1-\kappa)$. A decomposição $D_i/R_i$, só do ajuste anual, segue publicada como `rate_adjustment_only`. Ela subestima a carga do topo porque mantém a renda exclusiva no denominador sem o imposto correspondente.
+
+Sob RB4, que inclui rendimentos isentos, a curva mede a carga sobre a renda ampla declarada [@gobetti_orair2017]. A medida principal só é definida nos conceitos que contêm os rendimentos exclusivos (RB2, RB3 e RB4). Grupos com renda nula ou negativa, ou com imposto acima da renda, recebem `NA`. Como toda medida deste projeto, trata-se de médias de grupos.
 
 ## Rendimentos do Simples
 

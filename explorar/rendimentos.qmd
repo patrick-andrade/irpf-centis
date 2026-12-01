@@ -24,8 +24,19 @@ gruposCampos = paraLinhas(comum.grupos_de_campos)
 geos = opcoesGeografia(comum)
 nomeGeo = new Map(geos.map((o) => [o.valor, o.rotulo]))
 anos = comum.anos
+// Três medidas de alíquota: a principal (método da Fazenda), a que soma os
+// tributos corporativos sobre o lucro distribuído e a só do ajuste anual.
+medidas = [
+  { valor: "effective_rate", rotulo: "Imposto de renda da pessoa física", curto: "IRPF (ajuste + exclusivos)",
+    nota: "Imposto do ajuste anual mais o imposto estimado sobre rendimentos de tributação exclusiva (13º, aplicações, ganhos de capital, JCP, PLR), dividido pela renda bruta do grupo. Método do estudo da Fazenda sobre o PL 1.087/2025." },
+  { valor: "effective_rate_corporate", rotulo: "Com IRPJ/CSLL sobre os dividendos", curto: "IRPF + IRPJ/CSLL",
+    nota: "Soma à medida principal o IRPJ e a CSLL atribuídos aos lucros e dividendos recebidos, supondo alíquota efetiva média de cerca de 17% sobre o lucro (Gobetti, 2025). Mostra quanto da queda no topo vem da isenção dos dividendos." },
+  { valor: "rate_adjustment_only", rotulo: "Só o imposto do ajuste anual", curto: "Só ajuste anual",
+    nota: "Só o imposto devido no ajuste anual dividido pela renda RB4. Subestima a carga no topo, porque a renda exclusiva entra no denominador sem o imposto retido sobre ela. Foi a medida publicada até a versão 0.3." }
+]
 estadoUrl = lerEstado(location.search, {
-  anos, geos: geos.map((o) => o.valor), grupos: gruposCampos.map((x) => x.id)
+  anos, geos: geos.map((o) => o.valor), grupos: gruposCampos.map((x) => x.id),
+  indicadores: medidas.map((m) => m.valor)
 })
 ```
 
@@ -42,6 +53,10 @@ viewof filtros = grupoFiltros({
   grupo: seletor({
     rotulo: "Grupo de campos", opcoes: gruposCampos.map((x) => ({ valor: x.id, rotulo: x.rotulo })),
     valor: estadoUrl.grupo ?? "taxable"
+  }),
+  medida: seletor({
+    rotulo: "Medida da alíquota", opcoes: medidas.map((m) => ({ valor: m.valor, rotulo: m.rotulo })),
+    valor: estadoUrl.ind ?? "effective_rate"
   })
 }, { rotulo: "Filtros de rendimentos" })
 ```
@@ -56,11 +71,12 @@ dadosGeo = carregarJson(`dados/rendimentos/${geo}.json`)
 componentes = paraLinhas(dadosGeo.componentes)
 aliquotas = paraLinhas(dadosGeo.aliquota).filter((d) => d.year === ano)
 pct = percentual(0.1)
+medida = medidas.find((m) => m.valor === filtros.medida) ?? medidas[0]
 ```
 
 ```{ojs}
 //| output: false
-publicarEstado({ ano, geo, grupo: filtros.grupo }, { comum: { ano, geo } })
+publicarEstado({ ano, geo, grupo: filtros.grupo, ind: medida.valor === "effective_rate" ? null : medida.valor }, { comum: { ano, geo } })
 ```
 
 ::: {.cartao-explorar}
@@ -96,18 +112,24 @@ cabecalhoCartao({
   titulo: "Alíquota efetiva média por posição na distribuição", id: "titulo-rendimentos",
   csv: {
     linhas: () => aliquotas.map((d) => ({
-      ano: d.year, geografia: nome, grupo: d.bin_code, percentil: 100 * d.share_upper, aliquota: d.effective_rate
+      ano: d.year, geografia: nome, grupo: d.bin_code, percentil: 100 * d.share_upper,
+      irpf: d.effective_rate, com_irpj_csll: d.effective_rate_corporate, so_ajuste: d.rate_adjustment_only
     })),
     colunas: [
       { id: "ano", rotulo: "Ano" }, { id: "geografia", rotulo: "Geografia" }, { id: "grupo", rotulo: "Grupo" },
-      { id: "percentil", rotulo: "Percentil_limite_superior" }, { id: "aliquota", rotulo: "Aliquota_efetiva_media" }
+      { id: "percentil", rotulo: "Percentil_limite_superior" },
+      { id: "irpf", rotulo: "Aliquota_efetiva_IRPF" },
+      { id: "com_irpj_csll", rotulo: "Aliquota_efetiva_com_IRPJ_CSLL" },
+      { id: "so_ajuste", rotulo: "Aliquota_so_ajuste_anual" }
     ],
     arquivo: `irpf-centis-aliquota-efetiva-${geo}-${ano}.csv`
   }
 })
 ```
 
-<p class="nota-grafico">Imposto devido dividido pela renda RB4 de cada grupo; média com dados agrupados, sem variação interna aos grupos.</p>
+```{ojs}
+el("p", { class: "nota-grafico" }, `${medida.nota} Média de cada grupo, sem variação interna. O gráfico começa no centil 11: os 10 primeiros, de renda quase nula, estão só na tabela.`)
+```
 
 ::: {.panel-tabset}
 
@@ -115,11 +137,13 @@ cabecalhoCartao({
 
 ```{ojs}
 parCurvas({
-  dados: aliquotas, y: "effective_rate", eixo: "aliquota", rotuloY: "Alíquota efetiva média",
+  // Sem os 10 primeiros centis, como no relatório da SPE de 2025: renda quase
+  // nula faz o imposto estimado sobre aplicações dar alíquotas altas e sem sentido.
+  dados: aliquotas.filter((d) => d.bin_code > 10), y: medida.valor, eixo: "aliquota", rotuloY: `Alíquota efetiva média — ${medida.curto}`,
   rotuloX: "Posição na distribuição (limite superior do grupo)",
   formatar: pct, descricao: "alíquota efetiva média de", largura: larguraGrafico(width),
-  ariaPrincipal: `Linha da alíquota efetiva média por posição na distribuição da renda RB4, ${nome}, ${ano}`,
-  ariaTopo: `Linha da alíquota efetiva média no centil 99 e nos 19 grupos do top 1% da renda RB4, ${nome}, ${ano}`
+  ariaPrincipal: `Linha da alíquota efetiva média (${medida.curto}) por posição na distribuição da renda RB4, ${nome}, ${ano}`,
+  ariaTopo: `Linha da alíquota efetiva média (${medida.curto}) no centil 99 e nos 19 grupos do top 1% da renda RB4, ${nome}, ${ano}`
 })
 ```
 
@@ -131,7 +155,9 @@ tabela({
   legenda: `Alíquota efetiva média por grupo, ${nome}, ${ano}`,
   colunas: [
     { id: "share_upper", rotulo: "Grupo (limite superior, percentil)", cabecalhoLinha: true, formatar: (_, d) => rotuloGrupo(d) },
-    { id: "effective_rate", rotulo: "Alíquota efetiva média", numerica: true, formatar: pct }
+    { id: "effective_rate", rotulo: "IRPF (ajuste + exclusivos)", numerica: true, formatar: pct },
+    { id: "effective_rate_corporate", rotulo: "IRPF + IRPJ/CSLL", numerica: true, formatar: pct },
+    { id: "rate_adjustment_only", rotulo: "Só ajuste anual", numerica: true, formatar: pct }
   ]
 })
 ```
@@ -144,7 +170,7 @@ tabela({
 rodape({
   notas: [
     "Os valores são somas declaradas em cada grupo, em R$ de 2024; ausência de campo na fonte não é convertida em zero.",
-    "A alíquota efetiva média divide o imposto devido pela renda ampla declarada (RB4), e não pela base de cálculo legal."
+    "A alíquota efetiva usa a renda ampla declarada (RB4) como base, e não a base de cálculo legal. O imposto sobre rendimentos exclusivos e o IRPJ/CSLL sobre dividendos são estimativas com premissas de alíquota; a Receita não os divulga por grupo."
   ],
   fonte: fonteReceita
 })
@@ -153,7 +179,7 @@ rodape({
 ```{ojs}
 blocoConceitos({
   conceitos: [g.itemConceito("RB4")].filter(Boolean),
-  indicadores: [g.itemIndicador("effective_rate")].filter(Boolean),
+  indicadores: ["effective_rate", "effective_rate_corporate", "rate_adjustment_only"].map((id) => g.itemIndicador(id)).filter(Boolean),
   extras: [{
     termo: "Grupos de campos",
     resumo: "Tributáveis, exclusivos, isentos, deduções e imposto são os grupos semânticos dos campos divulgados pela Receita. Somá-los entre si duplicaria rendimentos que já entram no conceito de ordenação."

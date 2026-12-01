@@ -44,7 +44,28 @@ Para Esteban–Ray, o cálculo usa `ΣᵢΣⱼ pᵢ^(1+α) pⱼ |mᵢ−mⱼ| / 
 
 ## Alíquota efetiva
 
-A alíquota efetiva média de cada grupo divide o imposto devido pela renda no conceito do próprio ranking. Sob RB4, que inclui rendimentos isentos e de tributação exclusiva, a curva mede a carga tributária sobre a renda ampla declarada, não sobre a base de cálculo legal. Grupos com renda nula ou não divulgada recebem `NA`, e a leitura permanece uma média de grupo.
+A alíquota efetiva média de cada grupo segue o método do estudo da Secretaria de Política Econômica sobre o PL 1.087/2025.
+
+- **Numerador:** o imposto devido no ajuste anual mais o imposto estimado sobre os rendimentos de tributação exclusiva ou definitiva.
+- **Denominador:** a renda bruta do grupo, isto é, a renda do conceito acrescida desse imposto.
+
+As tabelas de centis trazem esses rendimentos líquidos e não trazem o imposto retido sobre eles, por isso a estimativa usa premissas de alíquota por componente, sempre com gross-up do valor líquido:
+
+| Componente | Imposto estimado |
+|---|---|
+| 13º salário | Alíquota média do ajuste do próprio grupo |
+| Aplicações financeiras, ganhos de capital, renda variável, JCP e outros exclusivos | 15% |
+| PLR | Tabela exclusiva da PLR, supondo que um oitavo dos declarantes do grupo a recebe |
+| Rendimentos recebidos acumuladamente | Sem imposto estimado, como no estudo de referência |
+
+As premissas estão em `config/schema/tax-assumptions.csv` e a tabela da PLR, em `config/schema/plr-table.csv`. Em 2023, a Lei 14.754/2023 levou ganhos de vários anos para as aplicações financeiras e os outros exclusivos. Para a alíquota, essas duas colunas são trocadas pelos valores de 2022 do mesmo grupo, corrigidos pela variação dos demais rendimentos exclusivos e isentos (`config/schema/tax-year-adjustments.csv`), como no relatório da SPE de 2025. Testes automatizados conferem que o método reproduz os valores publicados pela Fazenda para 2022 e 2023. Os gráficos da alíquota começam no centil 11, como no mesmo relatório: nos 10 primeiros, de renda quase nula, o imposto estimado sobre aplicações dá alíquotas altas e sem sentido.
+
+Sob RB4, que inclui rendimentos isentos, a curva mede a carga sobre a renda ampla declarada, não sobre a base de cálculo legal. A medida só é definida nos conceitos que contêm os rendimentos exclusivos (RB2, RB3 e RB4). Grupos com renda nula ou negativa, ou com imposto acima da renda, recebem `NA`, e a leitura permanece uma média de grupo.
+
+O projeto publica outras duas medidas ao lado da principal:
+
+- **`effective_rate_corporate`:** soma ao numerador e ao denominador o IRPJ e a CSLL atribuídos aos lucros e dividendos recebidos, com alíquota efetiva média de cerca de 17% sobre o lucro, a média de todos os regimes segundo o Ipea (TD 3142). Mostra quanto da queda da alíquota no topo vem da isenção dos dividendos na pessoa física.
+- **`rate_adjustment_only`:** só o imposto devido no ajuste dividido pela renda do conceito. Foi a medida publicada até a versão 0.3 e fica como decomposição. Subestima a carga do topo, porque mantém a renda exclusiva no denominador sem o imposto correspondente.
 
 ## Geografia
 

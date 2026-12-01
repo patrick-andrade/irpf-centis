@@ -83,14 +83,16 @@ const figuras = [
     desenhar: (document) => {
       const a = paraLinhas(rendimentosBR.aliquota);
       const ano = Math.max(...a.map((d) => d.year));
-      const d = a.filter((x) => x.year === ano && x.bin_code <= 99 && Number.isFinite(x.effective_rate))
+      // Sem os 10 primeiros centis, como no relatório da SPE de 2025 (nota 4, p. 9):
+      // renda quase nula faz o imposto estimado sobre aplicações dar alíquotas altas.
+      const d = a.filter((x) => x.year === ano && x.bin_code > 10 && x.bin_code <= 99 && Number.isFinite(x.effective_rate))
         .sort((x, y) => x.share_upper - y.share_upper);
       return curvaPercentil(d, {
         document, largura: LARGURA, alturaPainel: ALTURA, y: "effective_rate", rotuloY: "Alíquota efetiva média",
         anotacaoTopo: "topo detalhado\nno gráfico seguinte",
-        titulo: "Alíquota efetiva cresce até o percentil 90",
-        subtitulo: `Imposto devido / renda RB4 do grupo, Brasil, ${ano}.`,
-        nota: "Imposto devido dividido pela renda RB4 do grupo; média de cada grupo."
+        titulo: "Alíquota efetiva cresce até o décimo do topo",
+        subtitulo: `Imposto de renda da pessoa física / renda bruta do grupo, Brasil, ${ano}.`,
+        nota: "Imposto do ajuste mais o imposto estimado sobre rendimentos exclusivos (método da Fazenda, 2025); média de cada grupo. Sem os 10 primeiros centis, de renda quase nula."
       });
     }
   },
@@ -113,9 +115,10 @@ const figuras = [
   {
     arquivo: "f5-aliquota-grupos.svg",
     desenhar: (document) => {
-      const rotulos = { all: "Todos os declarantes", top_10: "Top 10%", top_1: "Top 1%", top_0_1: "Top 0,1%" };
+      const rotulos = { all: "Todos os declarantes", top_10: "Top 10%", top_1: "Top 1%", top_0_1: "Top 0,1%", top_0_01: "Top 0,01%" };
       const niveis = Object.values(rotulos);
       const d = paraLinhas(aliquotaGrupos.aliquota_grupos)
+        .filter((x) => x.group in rotulos)
         .map((x) => ({ ano: x.year, valor: x.effective_rate, serie: rotulos[x.group] }))
         .sort((a, b) => niveis.indexOf(a.serie) - niveis.indexOf(b.serie) || a.ano - b.ano);
       // "Todos os declarantes" é referência, não parte do aninhamento: cinza.
@@ -124,8 +127,8 @@ const figuras = [
         document, largura: LARGURA, alturaPainel: ALTURA, eixo: "aliquota", cor: paleta,
         rotuloY: "Alíquota efetiva média",
         titulo: "Alíquota do topo cai; a geral fica estável",
-        subtitulo: "Imposto devido / renda RB4 por grupo, Brasil.",
-        nota: "Imposto devido dividido pela renda RB4 do grupo; dados agrupados."
+        subtitulo: "Imposto de renda da pessoa física / renda bruta por grupo, Brasil.",
+        nota: "Imposto do ajuste mais o imposto estimado sobre rendimentos exclusivos (método da Fazenda, 2025); dados agrupados."
       });
     }
   },

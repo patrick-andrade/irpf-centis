@@ -1,7 +1,7 @@
 // Marcas compartilhadas e paletas: casos de test-viz.R.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { separarRotulos, ultimosPontos, eixoOrdinalTopo, codigosTopo, marca2018, rotularNoFim, rotularExtremos } from "../../js/marcas.js";
+import { separarRotulos, ultimosPontos, eixoOrdinalTopo, codigosTopo, marca2018, marca2023, rotularNoFim, rotularExtremos } from "../../js/marcas.js";
 import { corOrdinal, corDestaque, coresOrdinais, cores, destaque } from "../../js/tokens.js";
 
 test("séries que terminam próximas recebem rótulos separados", () => {
@@ -31,6 +31,8 @@ test("eixo ordinal do topo: centil 99 e 19 grupos do top 1%, rótulos com duas c
 test("faixa de 2018 só existe quando a série cobre o ano", () => {
   assert.equal(marca2018({ anos: [2019, 2020] }).length, 0);
   assert.equal(marca2018({ anos: [2017, 2018] }).length, 2);
+  assert.equal(marca2023({ anos: [2017, 2018] }).length, 0);
+  assert.equal(marca2023({ anos: [2022, 2023, 2024] }).length, 2);
 });
 
 test("anotações lidam com série vazia sem quebrar", () => {

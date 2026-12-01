@@ -208,12 +208,19 @@ escrever_geojson <- function(objeto, caminho) {
 }
 
 # Variação contra o ano anterior para as caixas de valor: "+0,006 ponto ante
-# 2023". Quando a comparação toca 2018, a ressalva vai junto.
+# 2023". Quando a comparação toca 2018 ou 2023, a ressalva vai junto (as mesmas
+# frases de `variacao()` em js/textos.js).
 texto_variacao <- function(atual, anterior, formatar, unidade, ano) {
   if (!is.finite(atual) || !is.finite(anterior)) return(NA_character_)
   delta <- atual - anterior
   sinal <- if (delta > 0) "+" else if (delta < 0) "\u2212" else "="
-  ressalva <- if (as.integer(ano) %in% c(2018L, 2019L)) " (2018 não comparável)" else ""
+  ressalva <- if (as.integer(ano) %in% c(2018L, 2019L)) {
+    " (2018 não comparável)"
+  } else if (as.integer(ano) %in% c(2023L, 2024L)) {
+    " (2023 atípico)"
+  } else {
+    ""
+  }
   paste0(sinal, formatar(abs(delta)), " ", unidade, " ante ", as.integer(ano) - 1L, ressalva)
 }
 
@@ -262,7 +269,7 @@ visao_geral_site <- function(metrics, effective_tax, wealth_bins, geografias) {
       pergunta = "A desigualdade entre declarantes aumentou?",
       resposta = paste0(
         "O Gini agrupado foi de ", ind(linha(primeiro)$gini_grouped), " em ", primeiro,
-        " a ", ind(linha(ultimo)$gini_grouped), " em ", ultimo, ". O ano de 2018 não é comparável."
+        " a ", ind(linha(ultimo)$gini_grouped), " em ", ultimo, ". O ano de 2018 não é comparável, e 2023 é atípico."
       )
     )
   }
@@ -275,8 +282,8 @@ visao_geral_site <- function(metrics, effective_tax, wealth_bins, geografias) {
       pergunta = "Quem paga mais imposto, em proporção da renda?",
       resposta = paste0(
         "Em ", max(a$year), ", a alíquota efetiva média chega a ", pct(max(a$effective_rate)),
-        " no grupo de maior carga e fica em ", pct(topo_aliquota$effective_rate),
-        " no 0,01% de maior renda."
+        " no grupo de maior carga e cai para ", pct(topo_aliquota$effective_rate),
+        " no 0,01% de maior renda, cuja renda é sobretudo isenta."
       )
     )
   }
@@ -408,7 +415,7 @@ write_site_data <- function(income_components, metrics, effective_tax, wealth_bi
     escrever(list(
       schema_version = versao_esquema_site,
       componentes = colunar(comp[comp$component_group != "asset", c("year", "component_id", "value_real")]),
-      aliquota = colunar(aliquotas[aliquotas$geo_code == geo, c("year", "bin_code", "share_upper", "effective_rate")])
+      aliquota = colunar(aliquotas[aliquotas$geo_code == geo, c("year", "bin_code", "share_upper", effective_tax_measures)])
     ), "rendimentos", paste0(geo, ".json"))
   }
   for (geo in unique(patrimonio$geo_code)) {
@@ -429,6 +436,8 @@ write_site_data <- function(income_components, metrics, effective_tax, wealth_bi
   ), "patrimonio-direto.json")
 
   escrever(visao_geral_site(metrics, effective_tax[effective_tax$ranking_id == "RB4", , drop = FALSE], wealth_bins, geografias), "visao-geral.json")
+  # Nossos valores para o confronto com a literatura (fontes/index.qmd).
+  escrever(valores_literatura(metrics, effective_tax), "literatura.json")
 
   esquema <- dplyr::bind_rows(
     dplyr::transmute(rankings, tipo = "conceito_de_renda", id = .data$ranking_id, rotulo = .data$label, definicao = .data$definition),
@@ -445,16 +454,25 @@ write_site_data <- function(income_components, metrics, effective_tax, wealth_bi
       fs::path(csv, "irpf-centis-bens-e-dividas-por-grupo.csv")
     ),
     escrever_csv_completo(top_counts, fs::path(csv, "irpf-centis-contagens-do-topo.csv")),
+    # Numerador e denominador de cada medida, para quem quiser refazer a conta
+    # ou trocar as premissas de config/schema/tax-assumptions.csv.
+    escrever_csv_completo(
+      aliquotas[, c("year", "geo_code", "bin_code", "share_lower", "share_upper", "contributors",
+                    "rank_sum", "income_adjustment", "tax_due", "tax_exclusive_est", "tax_corporate_est",
+                    "income_gross", "income_gross_corporate", effective_tax_measures)],
+      fs::path(csv, "irpf-centis-aliquota-efetiva-por-grupo.csv")
+    ),
     escrever_csv_completo(esquema, fs::path(csv, "irpf-centis-conceitos-e-indicadores.csv"))
   )
   unname(caminhos)
 }
 
-# Dados das figuras dos relatórios que não estão nos JSON do site: a alíquota
-# efetiva por grupo agregado (todos, top 10%, top 1%, top 0,1%), Brasil, RB4.
+# Dados das figuras dos relatórios que não estão nos JSON do site: as três
+# medidas de alíquota efetiva por grupo agregado (todos, top 10%, top 1%,
+# top 0,7%, top 0,1%, top 0,01%), Brasil, RB4.
 write_report_figure_data <- function(effective_tax, destino = project_path("reports", "dados")) {
   resumo <- effective_tax_summary(effective_tax)
-  resumo <- resumo[resumo$geo_code == "BR" & resumo$ranking_id == "RB4", c("year", "group", "effective_rate"), drop = FALSE]
+  resumo <- resumo[resumo$geo_code == "BR" & resumo$ranking_id == "RB4", c("year", "group", effective_tax_measures), drop = FALSE]
   resumo <- resumo[order(resumo$group, resumo$year), , drop = FALSE]
   escrever_json_site(
     list(schema_version = versao_esquema_site, aliquota_grupos = colunar(resumo)),

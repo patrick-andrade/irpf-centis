@@ -26,6 +26,7 @@ Arquivos CSV completos, com os valores exatamente como as páginas Explorar os u
 - [Indicadores por ano, UF e conceito de renda](dados/csv/irpf-centis-indicadores.csv)
 - [Bens e dívidas por grupo](dados/csv/irpf-centis-bens-e-dividas-por-grupo.csv)
 - [Contagens dos grupos de topo](dados/csv/irpf-centis-contagens-do-topo.csv)
+- [Alíquota efetiva por grupo, com numerador e denominador de cada medida](dados/csv/irpf-centis-aliquota-efetiva-por-grupo.csv)
 - [Conceitos e indicadores](dados/csv/irpf-centis-conceitos-e-indicadores.csv)
 
 ```{ojs}
@@ -69,6 +70,10 @@ Decisões que o pipeline não negocia:
 ## Ressalva de comparabilidade de 2018
 
 No arquivo oficial de 2018 o grupo do top 0,01% traz valores que destoam dos anos vizinhos em duas ordens de grandeza. Os 117 demais grupos seguem a tendência. Os números são os publicados, foram conferidos contra a origem e são preservados sem correção; o ano fica sinalizado e as séries acompanham a variante calculada sem esse grupo.
+
+## Ressalva de 2023
+
+O ano-calendário 2023 é atípico. A Lei 14.754/2023 permitiu atualizar bens e aplicações no exterior a valor de mercado em 31 de dezembro de 2023, com imposto definitivo de 8% sobre a diferença, e tributou os rendimentos acumulados até aquela data nos fundos fechados. Esses ganhos, formados ao longo de vários anos, entraram nas declarações de 2023 como rendimentos de tributação exclusiva ("aplicações financeiras" e "outros"). No 0,01% mais rico, esses dois itens passam de 6,5% da renda RB4 em 2022 para 45,9% em 2023 e voltam a 10,2% em 2024. Os números são os publicados; o ano fica sinalizado nas séries. O Ministério da Fazenda trata 2023 da mesma forma no relatório de distribuição da renda de 2025 ([ficha](../fontes/fazenda_relatorio2025.html)).
 
 ## Código, documentação e fontes
 

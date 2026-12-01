@@ -13,15 +13,39 @@ O formato segue *Keep a Changelog* e as versões públicas usarão versionamento
 - **Contratos novos:** `config/schema/simples-premissas.csv` (IRPJ e CSLL atribuídos e limiares) e `config/schema/irpf-tabela-anual.csv` (tabela anual do ajuste e teto do INSS, 2017–2024).
 - **Correção:** a coluna "Rendimentos recebidos acumuladamente" era lida como `rank_cumulative`, porque o padrão `acumulad` casava antes. Ela agora chega aos componentes como `accumulated_income`.
 
+### Alíquota efetiva pelo método da Fazenda
+
+**Os valores publicados mudam.** A decisão está na [ADR 0004](docs/decisions/0004-aliquota-efetiva-metodo-fazenda.md).
+
+- **Medida principal.** Até a versão 0.3, a alíquota efetiva dividia só o imposto do ajuste anual pela renda RB4, e a RB4 inclui rendimentos de tributação exclusiva cujo imposto ficava de fora do numerador. A alíquota agora soma o imposto estimado sobre esses rendimentos e divide pela renda bruta, como no estudo da Secretaria de Política Econômica sobre o PL 1.087/2025. O projeto reproduz o valor publicado para 2022 (5,67% no 0,01% do topo).
+- **Valores de 2024 com a nova medida:**
+
+  | Grupo | Até a versão 0.3 | Agora |
+  |---|---|---|
+  | 0,01% do topo | 0,86% | 4,4% |
+  | 1% do topo | 3,0% | 5,9% |
+  | Todos os declarantes | 5,8% | 7,4% |
+- **Medida complementar com IRPJ/CSLL** atribuídos aos dividendos, com cerca de 17% sobre o lucro, e a medida antiga como decomposição. As três estão na página Rendimentos, com seletor, e no novo CSV `irpf-centis-aliquota-efetiva-por-grupo.csv`.
+- **Premissas como dado**, em `config/schema/tax-assumptions.csv` e `config/schema/plr-table.csv`.
+- **2023 ajustado como na SPE.** A Lei 14.754/2023 levou ganhos de vários anos para as aplicações financeiras e os outros exclusivos de 2023. Só para a alíquota, essas colunas são trocadas pelos valores de 2022 corrigidos, como no relatório da SPE de 2025. O 0,01% de 2023 fica em 4,6%, o valor publicado; sem o ajuste, seriam 9,3%. A regra está em `config/schema/tax-year-adjustments.csv`.
+- **Gráficos da alíquota sem os 10 primeiros centis**, como no mesmo relatório: são grupos de renda quase nula em que o imposto estimado sobre aplicações dá alíquotas altas e sem sentido. Os valores continuam na tabela e nos dados.
+- **Novas limitações:** as premissas de alíquota (23) e o ajuste de 2023 (24).
+
 ### Página inicial narrativa e identidade "Manchete em verde"
 
 - **A página inicial conta os achados.** Cada achado ocupa uma tela, com o número de impacto, um título que completa a frase do número, um gráfico com chamadas e o link para a página Explorar correspondente. Os dois primeiros:
   - a alíquota efetiva sobe até perto do topo e cai dentro dele;
   - no 0,01% do topo, a maior parte da renda é isenta, e quase metade são lucros e dividendos.
   
-  Os números do texto saem dos mesmos dados dos gráficos. A alíquota está marcada como provisória até o recálculo.
+  Os números do texto saem dos mesmos dados dos gráficos.
 - **Composição da renda por centil** em `explorar/dados/achados.json` (`R/achados.R`, alvo `site_achados`): parcela tributável na tabela, de tributação exclusiva, de lucros e dividendos e de outros isentos em cada grupo, Brasil, RB4.
 - **Nova identidade visual**, escolhida num protótipo com três direções. Os títulos e o texto usam Archivo, com o eixo de largura (servida pelo Google Fonts). A tinta é ardósia (#1C2126), os cinzas são frios e há um acento só, o verde-floresta (#0B6B4F, 6,5:1), que nos achados marca o que é isento. A condensada dos títulos sai do site; os PDFs continuam em Noto.
+
+### Fontes e literatura
+
+- **Página `fontes/`** com bibliografia anotada por tema (dados oficiais, concentração no topo, taxa efetiva e progressividade, métodos para dados agrupados) e uma ficha de leitura por publicação: definição de renda e de imposto, dados e ano, fórmulas e números com a página.
+- **Confronto com a literatura:** valores publicados pela Receita, pela Fazenda, por Gobetti e Orair, Medeiros, Souza e Castro, Souza, Morgan e o WID, lidos de `config/schema/literature-benchmarks.csv`, ao lado da coluna com o valor do estudo.
+- **Bibliografia ampliada** no `references.bib` e no `references.csv`, com as mesmas chaves. O glossário aponta para a nova página.
 
 ### Camada visual em Quarto + OJS
 

@@ -23,6 +23,13 @@ test("séries: faixa de 2018, uma linha por série e rótulos no fim", () => {
   assert.ok(svg.querySelectorAll("path").length >= 2);
 });
 
+test("séries que cobrem 2023 marcam o ano como atípico", () => {
+  const svg = series([2022, 2023, 2024].map((ano) => ({ ano, valor: 0.6, serie: "Brasil" })), { document, z: "serie" });
+  const textos = [...svg.querySelectorAll("text")].map((t) => t.textContent);
+  assert.ok(textos.includes("atípico"));
+  assert.ok(!textos.includes("não comparável"));
+});
+
 test("séries sem 2018 não desenham a faixa", () => {
   const svg = series(dados.filter((d) => d.ano !== 2018), { document, z: "serie" });
   assert.ok(![...svg.querySelectorAll("text")].some((t) => t.textContent === "não comparável"));
