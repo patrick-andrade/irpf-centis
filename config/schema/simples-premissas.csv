@@ -1,0 +1,6 @@
+premissa_id,valor,unidade,ano_base,reference_keys,descricao
+irpj_csll_simples,0.064,aliquota,,gobetti2024,"IRPJ e CSLL efetivos atribuídos ao lucro distribuído por empresas do Simples (média de 2015 a 2019). Imposto atribuído = valor × t ÷ (1 − t)."
+irpj_csll_dividendos,0.17,aliquota,,gobetti2025,"IRPJ e CSLL efetivos médios atribuídos aos demais lucros e dividendos (todos os regimes). Imposto atribuído = valor × t ÷ (1 − t)."
+limiar_simples_alto,234000,brl_ano,2022,gobetti2025,"Rendimento do Simples por ano acima do qual Gobetti (2025) conta os sócios de renda alta: R$ 234 mil de 2022, corrigidos pelo IPCA nos demais anos."
+limiar_simples_milhao,1000000,brl_ano,2024,,"Rendimento do Simples de R$ 1 milhão por ano, em R$ de 2024."
+aliquota_inss_empregado,0.11,aliquota,,,"Contribuição do empregado usada no cálculo do assalariado puro, até o teto mensal de cada ano. Aproximação: a partir de março de 2020 as alíquotas são progressivas (7,5% a 14%)."

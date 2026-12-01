@@ -10,14 +10,15 @@ export const paginas = Object.freeze([
   { id: "evolucao", arquivo: "evolucao.html", titulo: "Evolução" },
   { id: "topos", arquivo: "topos.html", titulo: "Topos da renda" },
   { id: "rendimentos", arquivo: "rendimentos.html", titulo: "Rendimentos e imposto" },
+  { id: "simples", arquivo: "simples.html", titulo: "Sócios do Simples" },
   { id: "bens", arquivo: "bens.html", titulo: "Bens" },
   { id: "dividas", arquivo: "dividas.html", titulo: "Dívidas" },
   { id: "estados", arquivo: "estados.html", titulo: "Estados e regiões" },
   { id: "dados", arquivo: "dados.html", titulo: "Dados" }
 ]);
 
-export const paginasComAno = Object.freeze(["topos", "rendimentos", "bens", "dividas", "estados"]);
-export const paginasComGeo = Object.freeze(["evolucao", "topos", "rendimentos", "bens", "dividas"]);
+export const paginasComAno = Object.freeze(["topos", "rendimentos", "simples", "bens", "dividas", "estados"]);
+export const paginasComGeo = Object.freeze(["evolucao", "topos", "rendimentos", "simples", "bens", "dividas"]);
 
 const CHAVE_SESSAO = "irpf-estado";
 

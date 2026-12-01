@@ -6,6 +6,13 @@ O formato segue *Keep a Changelog* e as versões públicas usarão versionamento
 
 ## [Não publicado]
 
+### Sócios do Simples
+
+- **Página Explorar "Sócios do Simples"** (`explorar/simples.html`): parcela dos rendimentos de sócio ou titular do Simples na renda por posição na distribuição (ano escolhido e 2017, Brasil e UFs), declarações que recebem e concentração pela ordenação RB9, carga sobre a renda comparada ao assalariado e ao grupo da RB4 de mesma renda, composição da renda dos centis 90 a 99 e comparação entre UFs.
+- **Seção no relatório** ("Rendimentos do Simples e a renda do meio-alto"), com duas figuras novas, e métodos no apêndice técnico, com o confronto com Gobetti (2024, 2025) para 2022.
+- **Contratos novos:** `config/schema/simples-premissas.csv` (IRPJ e CSLL atribuídos e limiares) e `config/schema/irpf-tabela-anual.csv` (tabela anual do ajuste e teto do INSS, 2017–2024).
+- **Correção:** a coluna "Rendimentos recebidos acumuladamente" era lida como `rank_cumulative`, porque o padrão `acumulad` casava antes. Ela agora chega aos componentes como `accumulated_income`.
+
 ### Camada visual em Quarto + OJS
 
 A decisão e as medições estão na [ADR 0002](docs/decisions/0002-camada-visual-quarto-ojs.md).

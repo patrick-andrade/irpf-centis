@@ -15,6 +15,7 @@ project:
     - explorar/evolucao.qmd
     - explorar/topos.qmd
     - explorar/rendimentos.qmd
+    - explorar/simples.qmd
     - explorar/bens.qmd
     - explorar/dividas.qmd
     - explorar/dados.qmd

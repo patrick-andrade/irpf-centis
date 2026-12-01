@@ -57,6 +57,7 @@ Uma linha por ano, geografia, ranking e grupo de topo (`top_10`, `top_1`, `top_0
 | `rendimentos/<geo>.json` | componentes declarados (ausência preservada) e alíquota efetiva por grupo |
 | `patrimonio/<geo>.json`, `patrimonio-direto.json` | bens e dívidas por grupo e a série do Gini patrimonial direto |
 | `visao-geral.json` | caixas e cartões de pergunta da visão geral, já redigidos |
+| `simples/<geo>.json`, `simples-brasil.json` | rendimentos de sócio do Simples: parcela na renda por grupo da RB4, grupos agregados (centis 90 a 99, top 1% etc.), declarações que recebem (RB9, com faixa), grupos do topo da RB9 com carga e comparações, UFs e frases de leitura. Alvo `simples_site_data` (`R/simples.R`) |
 | `csv/*.csv` | indicadores, bens e dívidas por grupo, contagens do topo, conceitos e indicadores |
 
 `reports/dados/aliquota-grupos.json` (alvo `report_figure_data`) traz a alíquota efetiva dos grupos agregados usada numa figura do relatório.
