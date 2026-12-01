@@ -3,21 +3,31 @@ import * as Plot from "@observablehq/plot";
 import { cores, tamanhos, corTexto } from "./tokens.js";
 import { indice, percentil, quebrarTexto } from "./formatos.js";
 
-// 2018 carrega ressalva metodológica: um único grupo do topo destoa na fonte
-// oficial (docs/limitations.md). A faixa entra antes das linhas, para ficar
-// atrás delas, e o rótulo vai na base, longe dos picos do próprio ano.
-// Sem 2018 na série, não há marca.
-export function marca2018({ anos = null, ano = 2018, texto = "não comparável" } = {}) {
+// Anos com ressalva (docs/limitations.md). 2018 não é comparável: um único
+// grupo do topo destoa na fonte oficial. 2023 é atípico: a Lei 14.754/2023 levou
+// às declarações daquele ano ganhos acumulados em aplicações no exterior e em
+// fundos fechados. A faixa entra antes das linhas, para ficar atrás delas, e o
+// rótulo vai na base, longe dos picos do próprio ano. A de 2023 é mais clara:
+// o dado é real, só não é recorrente. Sem o ano na série, não há marca.
+export function marcaAno({ anos = null, ano, texto, opacidade = 0.55 } = {}) {
   if (anos && !anos.includes(ano)) return [];
   return [
     Plot.rect([{ x1: ano - 0.5, x2: ano + 0.5 }], {
-      x1: "x1", x2: "x2", fill: cores.grade, fillOpacity: 0.55
+      x1: "x1", x2: "x2", fill: cores.grade, fillOpacity: opacidade
     }),
     Plot.text([texto], {
       x: ano, frameAnchor: "bottom", dy: -6, fill: cores.textoSuave,
       fontSize: tamanhos.nota
     })
   ];
+}
+
+export function marca2018({ anos = null, ano = 2018, texto = "não comparável" } = {}) {
+  return marcaAno({ anos, ano, texto });
+}
+
+export function marca2023({ anos = null, ano = 2023, texto = "atípico" } = {}) {
+  return marcaAno({ anos, ano, texto, opacidade: 0.3 });
 }
 
 export function linhaZero({ eixo = "y" } = {}) {

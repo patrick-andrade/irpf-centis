@@ -264,6 +264,16 @@ test("Topos: caixas com variação e frases de contagem", async () => {
   await pagina.close();
 });
 
+test("Topos: a comparação de 2024 com 2023 leva a ressalva de 2023", async () => {
+  const { pagina } = await abrir("explorar/topos.html?geo=BR&ano=2024");
+  await esperarGrafico(pagina);
+  const variacoes = await pagina.$$eval(".caixa-valor-variacao", (es) => es.map((e) => e.textContent));
+  assert.ok(variacoes.length > 0 && variacoes.every((v) => v.endsWith("ante 2023 (2023 atípico)")), variacoes.join(" | "));
+  const textos = await pagina.$$eval("svg[class^=plot] text", (ts) => ts.map((t) => t.textContent));
+  assert.ok(textos.includes("atípico"), "faixa de 2023 sem rótulo");
+  await pagina.close();
+});
+
 test("Estados: mapa com 27 UFs e ordem por nome na URL e na tabela", async () => {
   const { pagina } = await abrir("explorar/estados.html");
   await esperarGrafico(pagina);

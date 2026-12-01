@@ -64,7 +64,7 @@ Os resultados descrevem declarações e valores informados à Receita. Mudanças
 
 # Concentração nos grupos superiores
 
-![Participação dos grupos superiores na RB4 declarada, Brasil, anos-calendário 2017–2024 (%)](figuras/f2-topos.svg){#fig-topos fig-alt="Três séries de participação na renda declarada entre 2017 e 2024, todas partindo do zero no eixo vertical e rotuladas no fim da linha. O top 10% vai de 48,3% a 52,2%, o top 1% de 19,8% a 25,1% e o top 0,1% de 9,3% a 13,0%, com pico em 2018 nas três. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Participação dos grupos superiores na RB4 declarada, Brasil, anos-calendário 2017–2024 (%)](figuras/f2-topos.svg){#fig-topos fig-alt="Três séries de participação na renda declarada entre 2017 e 2024, todas partindo do zero no eixo vertical e rotuladas no fim da linha. O top 10% vai de 48,3% a 52,2%, o top 1% de 19,8% a 25,1% e o top 0,1% de 9,3% a 13,0%, com pico em 2018 nas três e nova alta em 2023. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
 O detalhamento do topo usa 118 grupos disjuntos. Os agregados 100 e 110 são preservados para auditoria, mas não entram novamente nas somas.
 
@@ -74,13 +74,17 @@ O detalhamento do topo usa 118 grupos disjuntos. Os agregados 100 e 110 são pre
 
 # Desigualdade e composição da renda
 
-![Gini agrupado da RB4 entre declarantes, Brasil, anos-calendário 2017–2024 (índice de 0 a 1)](figuras/f1-gini.svg){#fig-gini fig-alt="Série do Gini da renda declarada entre 2017 e 2024, em eixo de 0,525 a 0,700 com o primeiro e o último valor rotulados. Parte de 0,577 em 2017, salta para 0,666 em 2018, retorna a 0,584 em 2019 e sobe gradualmente até 0,604 em 2024. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Gini agrupado da RB4 entre declarantes, Brasil, anos-calendário 2017–2024 (índice de 0 a 1)](figuras/f1-gini.svg){#fig-gini fig-alt="Série do Gini da renda declarada entre 2017 e 2024, em eixo de 0,525 a 0,700 com o primeiro e o último valor rotulados. Parte de 0,577 em 2017, salta para 0,666 em 2018, retorna a 0,584 em 2019, sobe até 0,618 em 2023 e fica em 0,604 em 2024. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
-::: {.callout-warning title="O ponto de 2018"}
+::: {.callout-warning title="Os pontos de 2018 e 2023"}
 O valor de 2018 depende de um único grupo, o top 0,01%, cujos números na fonte
 oficial se afastam muito dos anos vizinhos. O relatório completo traz a série
 calculada sem esse grupo, e as [limitações](../docs/limitations.html) registram
-a conferência célula a célula contra o arquivo de origem.
+a conferência contra o arquivo de origem e os Grandes Números do IRPF.
+
+O valor de 2023 é atípico: a Lei 14.754/2023 levou às declarações daquele ano
+ganhos acumulados em bens no exterior e em fundos fechados, que elevam o topo
+nesse ano e não se repetem em 2024.
 :::
 
 ```{r}

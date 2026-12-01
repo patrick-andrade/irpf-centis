@@ -18,7 +18,8 @@ import {
   paraLinhas, series, seletor, caixa, grupoFiltros, leitura, tabela, rodape, subnav,
   lerEstado, valorInicial, publicarEstado, copiarLink, baixarCsv, botao, juntarNomes,
   formatoIndicador, indice, html, el, legendaLinhas, blocoConceitos, tabelaConceitos,
-  corDestaque, nota2018Evolucao, notaIndicesAgrupados, fonteReceita, larguraGrafico
+  corDestaque, nota2018Evolucao, nota2023, ressalvaAno, descricaoFaixas, notaIndicesAgrupados,
+  fonteReceita, larguraGrafico
 } from "../assets/js/irpf-viz.js"
 ```
 
@@ -159,10 +160,10 @@ viewof ponto = series(dados, {
   alturaPainel: 380,
   interativo: true,
   tip: (d) => `${d.ano} · ${d.geografia}${d.serie === todos ? "" : " sem o top 0,01%"}: ${formatar(d.valor)}` +
-    (d.ano === 2018 ? "\n2018 não é comparável" : ""),
+    (ressalvaAno(d.ano) ? `\n${ressalvaAno(d.ano)}` : ""),
   ariaLabel: `Série por ano-calendário de ${rotuloIndicador} para ${nomes(escolhidas)}, no conceito ${rotuloConceito}` +
     (filtros.semTopo && semTopoDisponivel ? ", com a série sem o top 0,01% tracejada" : ""),
-  ariaDescription: "A faixa sombreada marca 2018, ano não comparável; os valores estão na aba Tabela."
+  ariaDescription: [descricaoFaixas(anos), "os valores estão na aba Tabela."].filter(Boolean).join("; ")
 })
 ```
 
@@ -226,7 +227,7 @@ viewof anoLeitura = seletor({
     if (indicador === "gini_grouped" && doAno.length === 1 && Number.isFinite(doAno[0].superior)) {
       texto += ` (limite superior de Gastwirth: ${indice(0.0001)(doAno[0].superior)})`;
     }
-    if (ano === 2018) texto += " · 2018 não é comparável";
+    if (ressalvaAno(ano)) texto += ` · ${ressalvaAno(ano)}`;
     caixaLeitura.atualizar(doAno.length ? texto : "");
   }
 }
@@ -239,7 +240,8 @@ viewof anoLeitura = seletor({
   return rodape({
     notas: [
       notaIndicesAgrupados,
-      nota2018Evolucao({ escolhidasComSalto: comSalto, outrasComSalto: saltos, nomes, semTopoDisponivel })
+      nota2018Evolucao({ escolhidasComSalto: comSalto, outrasComSalto: saltos, nomes, semTopoDisponivel }),
+      anos.includes(2023) ? nota2023 : null
     ],
     fonte: fonteReceita
   });

@@ -42,22 +42,33 @@ if (!has_data) data_unavailable_callout()
 
 # Evolução nacional
 
-::: {.callout-warning title="Atenção à comparação com 2018"}
-O ano-calendário de 2018 aparece destacado em todas as séries nacionais. A causa
-está documentada em [limitações](../docs/limitations.html): um único grupo, o
-top 0,01%, traz na fonte oficial valores muito acima dos anos vizinhos. Os
-números são preservados como publicados, e a seção de robustez mostra as mesmas
-séries calculadas sem esse grupo.
+::: {.callout-warning title="Atenção à comparação com 2018 e 2023"}
+Dois anos aparecem destacados nas séries nacionais, por razões diferentes, ambas
+documentadas em [limitações](../docs/limitations.html).
+
+**2018 não é comparável.** Um único grupo, o top 0,01%, traz na fonte oficial
+valores muito acima dos anos vizinhos, que não aparecem nos Grandes Números do
+IRPF do mesmo ano. A seção de robustez mostra as mesmas séries sem esse grupo.
+
+**2023 é atípico.** A Lei 14.754/2023 permitiu atualizar bens no exterior a
+valor de mercado e tributou os rendimentos acumulados dos fundos fechados.
+Ganhos formados ao longo de vários anos entraram nas declarações de 2023 como
+rendimentos de tributação exclusiva, quase todos no topo: no 0,01% mais rico,
+aplicações financeiras e "outros" exclusivos passam de 6,5% da renda em 2022
+para 45,9% em 2023 e voltam a 10,2% em 2024. O dado é real, mas não recorrente;
+o Ministério da Fazenda trata o ano da mesma forma.
+
+Em ambos os casos os números são preservados como publicados.
 :::
 
-![Gini agrupado da RB4 entre declarantes do IRPF, Brasil, anos-calendário 2017–2024 (índice de 0 a 1)](figuras/f1-gini.svg){#fig-gini fig-alt="Série do Gini da renda declarada entre 2017 e 2024, em eixo de 0,525 a 0,700 com o primeiro e o último valor rotulados. A série parte de 0,577 em 2017, salta para 0,666 em 2018, retorna a 0,584 em 2019 e sobe gradualmente até 0,604 em 2024. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Gini agrupado da RB4 entre declarantes do IRPF, Brasil, anos-calendário 2017–2024 (índice de 0 a 1)](figuras/f1-gini.svg){#fig-gini fig-alt="Série do Gini da renda declarada entre 2017 e 2024, em eixo de 0,525 a 0,700 com o primeiro e o último valor rotulados. A série parte de 0,577 em 2017, salta para 0,666 em 2018, retorna a 0,584 em 2019, sobe até 0,618 em 2023 e fica em 0,604 em 2024. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
 A faixa dos limites de Gastwirth está desenhada, mas é estreita demais para ser
 percebida: a distância entre o limite inferior e o superior do Gini é da ordem
 de 0,0002. A indeterminação que os dados agrupados deixam neste indicador é,
 portanto, muito menor que a variação entre anos.
 
-![Participação dos grupos superiores na RB4 declarada, Brasil, anos-calendário 2017–2024 (%)](figuras/f2-topos.svg){#fig-topos fig-alt="Três séries de participação na renda declarada entre 2017 e 2024, todas partindo do zero no eixo vertical e rotuladas no fim da linha. O top 10% vai de 48,3% a 52,2%, o top 1% de 19,8% a 25,1% e o top 0,1% de 9,3% a 13,0%, com pico em 2018 nas três. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Participação dos grupos superiores na RB4 declarada, Brasil, anos-calendário 2017–2024 (%)](figuras/f2-topos.svg){#fig-topos fig-alt="Três séries de participação na renda declarada entre 2017 e 2024, todas partindo do zero no eixo vertical e rotuladas no fim da linha. O top 10% vai de 48,3% a 52,2%, o top 1% de 19,8% a 25,1% e o top 0,1% de 9,3% a 13,0%, com pico em 2018 nas três e nova alta em 2023. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
 ```{=typst}
 #pagebreak()
@@ -116,7 +127,7 @@ tributação exclusiva ganham peso conforme se sobe na distribuição, e a RB4 o
 inclui. É a leitura de @gobetti_orair2017 sobre a progressividade limitada do
 IRPF nos estratos superiores.
 
-![Evolução da alíquota efetiva média por grupos da distribuição](figuras/f5-aliquota-grupos.svg){#fig-aliquota-grupos fig-alt="Quatro séries de alíquota efetiva média entre 2017 e 2024, com eixo vertical começando no zero e rótulos no fim de cada linha. A alíquota de todos os declarantes fica entre 5,6% e 6,0%, exceto em 2018. A do top 1% cai de 4,4% em 2017 para 3,0% em 2024, e a do top 0,1% permanece abaixo dela em todo o período. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Evolução da alíquota efetiva média por grupos da distribuição](figuras/f5-aliquota-grupos.svg){#fig-aliquota-grupos fig-alt="Quatro séries de alíquota efetiva média entre 2017 e 2024, com eixo vertical começando no zero e rótulos no fim de cada linha. A alíquota de todos os declarantes fica entre 5,6% e 6,0%, exceto em 2018. A do top 1% cai de 4,4% em 2017 para 3,0% em 2024, e a do top 0,1% permanece abaixo dela em todo o período. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
 # Bens, direitos e dívidas
 
@@ -162,9 +173,9 @@ if (has_data) {
 
 Os indicadores centrais são recalculados sob conceitos alternativos de renda — RTB (rendimento tributável bruto), RB3, RB4 e RB5 — para verificar se as conclusões dependem da definição adotada. As séries abaixo usam as mesmas geografias, grupos e método de agrupamento; diferenças de nível refletem apenas o conceito de renda.
 
-![Gini agrupado nacional sob conceitos alternativos de renda](figuras/f7-conceitos-gini.svg){#fig-conceitos-gini fig-alt="Três séries de Gini entre 2017 e 2024, uma por conceito de renda, rotuladas no fim da linha e em rampa de cor que segue o aninhamento dos conceitos. RB4 corre no patamar mais alto, RB3 logo abaixo e RTB no mais baixo, com trajetórias paralelas e o mesmo pico em 2018. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Gini agrupado nacional sob conceitos alternativos de renda](figuras/f7-conceitos-gini.svg){#fig-conceitos-gini fig-alt="Três séries de Gini entre 2017 e 2024, uma por conceito de renda, rotuladas no fim da linha e em rampa de cor que segue o aninhamento dos conceitos. RB4 corre no patamar mais alto, RB3 logo abaixo e RTB no mais baixo, com trajetórias paralelas e o mesmo pico em 2018. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
-![Participação do top 1% nacional sob conceitos alternativos de renda](figuras/f8-conceitos-top1.svg){#fig-conceitos-top1 fig-alt="Três séries de participação do top 1% na renda entre 2017 e 2024, com eixo vertical a partir do zero. RB4 vai de 19,8% a 25,1%, RB3 acompanha um pouco abaixo e RTB permanece próxima de 11% em todo o período. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Participação do top 1% nacional sob conceitos alternativos de renda](figuras/f8-conceitos-top1.svg){#fig-conceitos-top1 fig-alt="Três séries de participação do top 1% na renda entre 2017 e 2024, com eixo vertical a partir do zero. RB4 vai de 19,8% a 25,1%, RB3 acompanha um pouco abaixo e RTB permanece próxima de 11% em todo o período. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
 A RB5 fica fora destes painéis: com o top 1% acima de 65%, ela comprimiria a
 variação de RTB, RB3 e RB4 — que é justamente o contraste em exame. Os valores
@@ -172,13 +183,36 @@ da RB5 constam de `distribution-metrics.parquet`.
 
 ## Dependência do grupo mais alto
 
-![Gini agrupado da RB4 com e sem o grupo do top 0,01%](figuras/f9-sensibilidade-topo.svg){#fig-sensibilidade-topo fig-alt="Duas séries de Gini entre 2017 e 2024 na mesma escala. A série com todos os grupos apresenta pico acentuado em 2018; a série calculada sem o top 0,01% é visivelmente mais baixa e não apresenta esse pico, evoluindo de forma suave ao longo do período. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+![Gini agrupado da RB4 com e sem o grupo do top 0,01%](figuras/f9-sensibilidade-topo.svg){#fig-sensibilidade-topo fig-alt="Duas séries de Gini entre 2017 e 2024 na mesma escala. A série com todos os grupos apresenta pico acentuado em 2018; a série calculada sem o top 0,01% é visivelmente mais baixa e não apresenta esse pico, evoluindo de forma suave ao longo do período. Faixas sombreadas marcam 2018, ano não comparável, e 2023, ano atípico." width="100%"}
 
 O grupo 120 reúne cerca de 4 mil declarações entre mais de 41 milhões. Retirá-lo
 desloca a série inteira e elimina o pico de 2018. Isso não indica erro de
 cálculo: mede quanto os indicadores de desigualdade dependem do estrato mais
 alto, e por que a comparação entre anos exige checar a estabilidade da fonte
 nesse grupo.
+
+## Tamanho do universo
+
+```{r}
+#| results: asis
+if (has_data) {
+  fixo <- participacao_grupo_fixo(data$bins)
+  ini <- fixo[1, ]
+  fim <- fixo[nrow(fixo), ]
+  cat(sprintf(
+    paste(
+      "Entre %d e %d, o número de declarações passou de %s para %s. Como o top 1%% é",
+      "uma fração das declarações, ele cresce junto, e a entrada de declarantes de renda",
+      "mais baixa faz o grupo descer na distribuição. Mantido o tamanho de %d (%s",
+      "declarações de maior renda), a participação na RB4 declarada vai de %s para %s,",
+      "em vez de %s. A alta da concentração no topo se mantém; parte dela reflete a",
+      "mudança do universo declarante.\n"
+    ),
+    ini$year, fim$year, fmt_count(ini$declaracoes), fmt_count(fim$declaracoes),
+    ini$year, fmt_count(ini$tamanho), fmt_share(ini$fixo), fmt_share(fim$fixo), fmt_share(fim$publicado)
+  ))
+}
+```
 
 Como robustez adicional à ausência de informação intragrupo, o apêndice técnico reporta limites inferior e superior do Gini no espírito de @gastwirth1972: o limite inferior corresponde ao trapézio sobre as médias de grupo e o superior à máxima desigualdade interna compatível com médias e limites monetários divulgados. Mudanças associadas a campos não comparáveis ou revisões da base são destacadas, nunca suavizadas automaticamente.
 
