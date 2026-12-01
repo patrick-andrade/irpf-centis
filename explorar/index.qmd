@@ -10,7 +10,7 @@ toc: false
 //| output: false
 import {
   paraLinhas, subnav, el, rodape, blocoConceitos, glossarioDe, caixaValor, hrefComEstado,
-  paginas, lerSessao, notaUnidade, fonteReceita
+  paginas, lerSessao, notaUnidade, fonteReceita, fatosSimples, percentual
 } from "../assets/js/irpf-viz.js"
 ```
 
@@ -20,6 +20,20 @@ visao = FileAttachment("dados/visao-geral.json").json()
 glossario = FileAttachment("dados/glossario.json").json()
 g = glossarioDe(glossario)
 sessao = lerSessao()
+simplesBr = FileAttachment("dados/simples-brasil.json").json()
+// A pergunta do Simples vem dos dados da própria página: o JSON da visão geral
+// sai de outro alvo do pipeline, que não lê o Simples.
+perguntaSimples = {
+  const ano = Math.max(...simplesBr.resumo.year);
+  const { topo } = fatosSimples(paraLinhas(simplesBr.grupos_rb9), ano);
+  const pct = percentual(0.1);
+  return {
+    pagina: "simples", rotulo: "Sócios do Simples",
+    pergunta: "Quanto paga quem recebe do Simples Nacional?",
+    resposta: `Em ${ano}, o 0,1% que mais recebe do Simples pagou ${pct(topo.aliq_total)} da renda, somando o imposto da empresa ao da pessoa física. Um assalariado com a mesma renda pagaria ${pct(topo.aliq_assalariado)}.`
+  };
+}
+perguntas = visao.perguntas.flatMap((p) => (p.pagina === "rendimentos" ? [p, perguntaSimples] : [p]))
 ```
 
 ```{ojs}
@@ -38,7 +52,7 @@ el("div", { class: "caixas-valor" }, visao.caixas.map((c) => caixaValor({
 ## Por onde começar {#por-onde-comecar}
 
 ```{ojs}
-el("div", { class: "cartoes-pergunta" }, visao.perguntas.map((p) => {
+el("div", { class: "cartoes-pergunta" }, perguntas.map((p) => {
   const pagina = paginas.find((x) => x.id === p.pagina);
   return el("article", { class: "cartao-pergunta" },
     el("h3", {}, p.pergunta),

@@ -6,7 +6,8 @@ toc: false
 ```{ojs}
 //| output: false
 import {
-  paraLinhas, fatosAchados, graficoAliquotaAchado, graficoComposicaoAchado, parcelaIsenta, percentual
+  paraLinhas, fatosAchados, graficoAliquotaAchado, graficoComposicaoAchado, parcelaIsenta, percentual, contagem,
+  fatosFatias, graficoFatias, fatosTempo, graficoTempoAchado, ANO_FORA_DA_SERIE, fatosSimples, graficoSimplesAchado
 } from "./assets/js/irpf-viz.js"
 ```
 
@@ -14,20 +15,54 @@ import {
 //| output: false
 rendimentosBr = FileAttachment("explorar/dados/rendimentos/BR.json").json()
 dadosAchados = FileAttachment("explorar/dados/achados.json").json()
+patrimonioBr = FileAttachment("explorar/dados/patrimonio/BR.json").json()
+patrimonioDireto = FileAttachment("explorar/dados/patrimonio-direto.json").json()
+simplesBr = FileAttachment("explorar/dados/simples-brasil.json").json()
+visaoGeral = FileAttachment("explorar/dados/visao-geral.json").json()
 composicao = paraLinhas(dadosAchados.composicao)
 anoAchados = Math.max(...composicao.map((r) => r.year))
-fatos = fatosAchados({ aliquota: paraLinhas(rendimentosBr.aliquota), composicao, ano: anoAchados })
+aliquota = paraLinhas(rendimentosBr.aliquota)
+fatos = fatosAchados({ aliquota, composicao, ano: anoAchados })
+fatias = fatosFatias(paraLinhas(patrimonioBr.grupos), anoAchados)
+tempo = fatosTempo(aliquota)
+simples = fatosSimples(paraLinhas(simplesBr.grupos_rb9), anoAchados)
+resumoSimples = paraLinhas(simplesBr.resumo).find((r) => r.year === anoAchados)
+giniBens = paraLinhas(patrimonioDireto.gini_direto).at(-1)
+giniRenda = visaoGeral.caixas.find((c) => c.id === "gini_grouped")
+picosTempo = tempo.linhas.filter((r) => r.serie === "pico" && Number.isFinite(r.valor)).map((r) => r.bin_code)
 pct1 = percentual(0.1)
 pct0 = percentual(1)
+contar = contagem()
+milhoes = (n) => `${(n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} milhões`
 ```
 
 ::: {.home-abertura}
 # Quem está no topo paga menos imposto do que quem está logo abaixo.
 
-Oito anos de declarações do imposto de renda, lidas centil por centil. A conta do topo fecha porque a maior parte do que ele ganha é isenta.
+Oito anos de declarações do imposto de renda, lidas centil por centil. O 1% do topo fica com um quarto da renda declarada, e a conta do imposto fecha porque a maior parte do que ele ganha é isenta.
 
 ::: {.home-seta}
-[Os achados, um por vez ↓](#achado-aliquota)
+[Os seis achados, um por vez ↓](#achado-concentracao)
+:::
+:::
+
+::: {#achado-concentracao .achado}
+```{ojs}
+html`<p class="achado-numero">${pct0(fatias.porId.topo.renda)}</p>
+<h2>da renda declarada ficou com o 1% do topo: ${contar(fatias.porId.topo.contributors)} declarações. A metade de baixo, ${milhoes(fatias.porId.baixo.contributors)}, declarou ${pct0(fatias.porId.baixo.renda)}.</h2>
+<p class="achado-lede">Só o 0,01% do topo, ${contar(fatias.topo001.contributors)} declarações, somou ${pct1(fatias.topo001.renda)} da renda.</p>`
+```
+
+```{ojs}
+html`<div class="achado-grafico">${graficoFatias(fatias, {
+  barras: [{ chave: "declaracoes", rotulo: "declarações" }, { chave: "renda", rotulo: "renda" }], largura: width,
+  ariaLabel: `Declarações e renda declarada por faixa de renda, Brasil, ${fatias.ano}. O 1% do topo reúne 1% das declarações e ${pct0(fatias.porId.topo.renda)} da renda; a metade de baixo, 50% das declarações e ${pct0(fatias.porId.baixo.renda)} da renda.`
+})}</div>
+<p class="achado-nota">Renda declarada no conceito RB4 (rendimentos tributáveis, isentos e de tributação exclusiva, sem heranças e doações), Brasil, ${fatias.ano}. Cada barra soma 100%: a de cima reparte as declarações entre as faixas de renda, a de baixo reparte a renda.</p>`
+```
+
+::: {.achado-explorar}
+[Veja como o topo mudou desde 2017](explorar/topos.html)
 :::
 :::
 
@@ -65,63 +100,93 @@ html`<div class="achado-grafico">${graficoComposicaoAchado(fatos, { largura: wid
 :::
 :::
 
-::: {.callout-important title="Quem os números representam"}
-Os resultados descrevem **declarações válidas do IRPF**, não toda a população brasileira. Uma declaração pode reunir titular, dependentes e declaração conjunta. Os índices são aproximações calculadas com dados agrupados divulgados pela Receita Federal.
+::: {#achado-tempo .achado}
+```{ojs}
+html`<p class="achado-numero">${pct1(tempo.de("topo", tempo.ultimo).valor)}</p>
+<h2>foi a alíquota efetiva do 0,01% mais rico em ${tempo.ultimo}. Em ${tempo.primeiro}, era ${pct1(tempo.de("topo", tempo.primeiro).valor)}.</h2>
+<p class="achado-lede">No mesmo período, a do centil 50 subiu de ${pct1(tempo.de("c50", tempo.primeiro).valor)} para ${pct1(tempo.de("c50", tempo.ultimo).valor)}. A distância entre o meio da distribuição e o topo encolheu pelos dois lados.</p>`
+```
+
+```{ojs}
+html`<div class="achado-grafico">${graficoTempoAchado(tempo, { largura: width })}</div>
+<p class="achado-nota">Alíquota efetiva pelo método da Fazenda, Brasil, ${tempo.primeiro} a ${tempo.ultimo}. O grupo de maior carga muda de um ano para outro, entre os centis ${Math.min(...picosTempo)} e ${Math.max(...picosTempo)}. ${ANO_FORA_DA_SERIE} fica de fora: no arquivo oficial daquele ano, o grupo do 0,01% destoa dos vizinhos em duas ordens de grandeza. Em 2023, as aplicações financeiras e os outros rendimentos exclusivos seguem o ajuste do relatório da Fazenda de 2025, porque a Lei 14.754/2023 levou para aquele ano ganhos formados em vários anos.</p>`
+```
+
+::: {.achado-explorar}
+[Compare os anos na curva completa](explorar/rendimentos.html)
+:::
 :::
 
-## Para ler mais
+::: {#achado-simples .achado}
+```{ojs}
+html`<p class="achado-numero">${pct1(simples.topo.aliq_total)}</p>
+<h2>é a carga do 0,1% que mais recebe do Simples Nacional, somando o imposto da empresa ao da pessoa física. Um assalariado com a mesma renda pagaria ${pct1(simples.topo.aliq_assalariado)}.</h2>
+<p class="achado-lede">Em ${simples.ano}, cerca de ${milhoes(resumoSimples.recebedores)} de declarações (${pct1(resumoSimples.recebedores_share)} do total) informaram rendimentos de sócio ou titular de empresa do Simples. Para o assalariado, o imposto cresce com a renda; para o sócio, fica parado.</p>`
+```
+
+```{ojs}
+html`<div class="achado-grafico">${graficoSimplesAchado(simples, { largura: width })}</div>
+<p class="achado-nota">Grupos do topo da ordenação da Receita pelo próprio rendimento do Simples (RB9), Brasil, ${simples.ano}. Carga do sócio: imposto de renda da pessoa física mais o IRPJ e a CSLL atribuídos ao lucro, estimados, como fração da renda antes desses impostos. Assalariado: imposto legal de quem recebe só salário, com a mesma renda média do grupo. O 0,01% não aparece isolado: nos grupos mais altos dessa ordenação há valores acima do teto de faturamento do regime, que devem ser erros de declaração.</p>`
+```
+
+::: {.achado-explorar}
+[Veja quem são os sócios do Simples, estado por estado](explorar/simples.html)
+:::
+:::
+
+::: {#achado-patrimonio .achado}
+```{ojs}
+html`<p class="achado-numero">${pct0(fatias.porId.topo.bens)}</p>
+<h2>dos bens e direitos declarados estão com o 1% de maior renda, que fica com ${pct0(fatias.porId.topo.renda)} da renda.</h2>
+<p class="achado-lede">Com as declarações ordenadas pelo próprio patrimônio, o Gini dos bens foi ${giniBens.gini_grouped.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} em ${giniBens.year}, o último ano dessa série. O da renda, em ${visaoGeral.ano}, foi ${giniRenda.valor}.</p>`
+```
+
+```{ojs}
+html`<div class="achado-grafico">${graficoFatias(fatias, {
+  barras: [{ chave: "renda", rotulo: "renda" }, { chave: "bens", rotulo: "bens e direitos", curto: "bens" }], largura: width,
+  ariaLabel: `Renda e bens declarados por faixa de renda, Brasil, ${fatias.ano}. O 1% do topo reúne ${pct0(fatias.porId.topo.renda)} da renda e ${pct0(fatias.porId.topo.bens)} dos bens.`
+})}</div>
+<p class="achado-nota">Bens e direitos declarados por faixa da ordenação de renda (RB4), Brasil, ${fatias.ano}. Os valores seguem as regras fiscais de avaliação, em geral o custo de aquisição, e não equivalem a preços de mercado.</p>`
+```
+
+::: {.achado-explorar}
+[Abra bens e dívidas por grupo](explorar/bens.html)
+:::
+:::
+
+::: {#como-sabemos .home-metodo}
+## Como sabemos
+
+Os números vêm dos estudos *Distribuição de Renda por Centis* e *Distribuição dos Bens e Direitos por Centis*, que a Receita Federal publica a cada ano. A Receita divulga totais por grupo, não declarações individuais: são 118 grupos que não se sobrepõem, os 99 primeiros centis e o 1% do topo dividido em 19 grupos menores, até o 0,01%. Valores em reais de 2024, corrigidos pelo IPCA.
+
+Os resultados descrevem **declarações válidas do IRPF**, não toda a população. Uma declaração pode reunir titular, dependentes e cônjuge. O conceito principal de renda é a RB4: tudo o que é declarado, tributável, isento ou de tributação exclusiva, menos heranças e doações.
+
+A alíquota efetiva segue o método do Ministério da Fazenda e reproduz os números publicados por ele: 5,67% no 0,01% mais rico em 2022. A página [Fontes e literatura](fontes/index.html) põe cada número do site ao lado do valor publicado nos estudos de referência.
 
 :::: {.landing-grid}
 ::: {.landing-card}
-### [Sumário executivo](reports/executive-summary.html)
-
-Principais achados, gráficos centrais e ressalvas para uma primeira leitura.
-:::
-::: {.landing-card}
 ### [Explorar os dados](explorar/index.html)
 
-Compare anos, geografias e conceitos de renda. Cada visão abre em menos de um segundo e tem um link próprio para compartilhar.
+Anos, estados e conceitos de renda, com tabelas e arquivos para baixar.
 :::
 ::: {.landing-card}
 ### [Relatório completo](reports/report.html)
 
-Evolução nacional, tipos de rendimento, tributação, patrimônio, estados e robustez.
+A análise inteira, também em PDF. Há um [sumário executivo](reports/executive-summary.html) para uma primeira leitura.
 :::
 ::: {.landing-card}
 ### [Método e limites](docs/methodology.html)
 
-Definições, fórmulas e escolhas do estudo; veja também as [limitações](docs/limitations.html) e o [apêndice técnico](reports/technical-appendix.html).
+Definições, fórmulas e as [limitações](docs/limitations.html) de cada escolha.
+:::
+::: {.landing-card}
+### [Fontes e literatura](fontes/index.html)
+
+O confronto com a Fazenda, o Ipea e a Receita, e uma ficha por publicação.
 :::
 ::::
 
-Os relatórios também estão disponíveis em PDF pelo link **Outros formatos** de cada página.
-
-## Três termos para ler os resultados
-
-:::: {.term-grid}
-::: {.term-card}
-### Centil
-
-A distribuição é cortada em cem faixas de igual número de declarações. O centil 1 reúne o 1% de menor renda; o centil 100, o 1% de maior renda. O topo é ainda subdividido em grupos menores, num total de 118 faixas que não se sobrepõem.
-:::
-::: {.term-card}
-### RB4
-
-Conceito principal de renda: rendimentos tributáveis, isentos e sujeitos à tributação exclusiva ou definitiva, excluídas doações e heranças. É mais amplo que o rendimento tributável bruto (RTB).
-:::
-::: {.term-card}
-### Dados agrupados
-
-A Receita publica totais e médias por grupo, não declarações individuais. Os indicadores usam essas médias e não captam a variação dentro de cada grupo. O [apêndice técnico](reports/technical-appendix.html) examina essa indeterminação.
-:::
-::::
-
-## Fontes e reprodução
-
-Os dados vêm dos estudos oficiais da Receita Federal — *Distribuição de Renda por Centis* (estudo ampliado) e *Distribuição dos Bens e Direitos por Centis* — adquiridos com verificação de integridade (SHA-256) e transformados por um pipeline auditável em R (`targets`). Valores monetários são apresentados em reais de 2024, deflacionados pelo IPCA (IBGE).
-
-O código-fonte, o manifesto de fontes e os metadados de citação (`CITATION.cff`) estão no [repositório GitHub](https://github.com/patrick-andrade/irpf-centis). O [guia de reprodução](docs/reproducibility.html) explica como executar a análise. O DOI [10.5281/zenodo.22046673](https://doi.org/10.5281/zenodo.22046673) identifica a versão arquivada 0.3.0. O site pode receber correções posteriores: para citar os números exibidos agora, registre a data de acesso e o commit do repositório. O projeto está em beta e os números podem ser revistos.
-
-Correções e discordâncias de método podem ser registradas nas [issues do repositório](https://github.com/patrick-andrade/irpf-centis/issues).
+O código, o manifesto das fontes e o [guia de reprodução](docs/reproducibility.html) estão no [repositório](https://github.com/patrick-andrade/irpf-centis). O DOI [10.5281/zenodo.22046673](https://doi.org/10.5281/zenodo.22046673) identifica a versão arquivada 0.3.0. Para citar os números exibidos agora, registre a data de acesso e o commit. O projeto está em beta e os números podem ser revistos; correções e discordâncias de método vão para as [issues](https://github.com/patrick-andrade/irpf-centis/issues).
 
 *Código sob licença MIT; textos, relatórios e dados curados sob CC BY-SA 4.0. Os dados originais pertencem às respectivas fontes oficiais.*
+:::

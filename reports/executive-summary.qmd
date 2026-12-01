@@ -19,7 +19,7 @@ source("../R/formatos.R", encoding = "UTF-8")
 source("../R/report_helpers.R", encoding = "UTF-8")
 data <- load_report_data()
 has_data <- report_has_data(data)
-findings <- if (has_data) executive_findings(data$metrics) else character()
+findings <- if (has_data) executive_findings(data$metrics, data$effective_tax) else character()
 if (has_data && nrow(data$wealth_metrics) > 1L) {
   wealth_first <- data$wealth_metrics[which.min(data$wealth_metrics$year), ]
   wealth_last <- data$wealth_metrics[which.max(data$wealth_metrics$year), ]

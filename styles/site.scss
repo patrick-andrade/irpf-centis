@@ -166,20 +166,19 @@ a:focus-visible, button:focus-visible, .nav-link:focus-visible {
 .achado-explorar a::after { color: var(--irpf-acento); content: " →"; content: " →" / ""; }
 .achado-explorar a:hover { color: var(--irpf-acento); }
 
-/* Leituras e termos depois dos achados: listas abertas por um filete de
-   tinta, no lugar dos cartões. */
-.landing-grid, .term-grid { display: grid; gap: 0 2rem; margin: 1rem 0 2rem; }
-.landing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.term-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.landing-card, .term-card, .cartao-pergunta {
+/* "Como sabemos": fecha a narrativa com fonte, universo e método, e leva às
+   leituras longas, listadas abertas por um filete de tinta. */
+.home-metodo { border-top: 3px solid var(--irpf-tinta); padding: clamp(2.5rem, 6vw, 4rem) 0 1rem; }
+.home-metodo > h2 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); font-weight: 800; margin: 0 0 1.2rem; }
+.home-metodo > p { max-width: 66ch; }
+.landing-grid { display: grid; gap: 0 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1.6rem 0 2rem; }
+.landing-card, .cartao-pergunta {
   border-top: 1px solid var(--irpf-tinta);
   min-width: 0;
   padding: .8rem 0 1.4rem;
 }
-.landing-card h3, .term-card h3 { font-size: 1.3rem; margin: 0 0 .4rem; }
-.landing-card p, .term-card p { color: var(--irpf-suave); font-size: .96rem; margin: 0; }
-/* O título que é link leva a seta no acento: sem ela, "Sumário executivo"
-   (link) e "Centil" (termo) ficariam idênticos. */
+.landing-card h3 { font-size: 1.3rem; margin: 0 0 .4rem; }
+.landing-card p { color: var(--irpf-suave); font-size: .96rem; margin: 0; }
 .landing-card h3 a { color: var(--irpf-tinta); text-decoration: none; }
 .landing-card h3 a::after { color: var(--irpf-acento); content: " →"; content: " →" / ""; }
 .landing-card h3 a:hover {
@@ -473,7 +472,7 @@ select:focus-visible, input:focus-visible { outline: 3px solid var(--irpf-acento
 }
 
 @media (max-width: 700px) {
-  .landing-grid, .term-grid { grid-template-columns: 1fr; }
+  .landing-grid { grid-template-columns: 1fr; }
   #quarto-document-content { min-width: 0; }
   .cell-output-display img { max-width: 100%; height: auto; }
 }
