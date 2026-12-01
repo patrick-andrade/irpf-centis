@@ -32,11 +32,14 @@ export const parcelaIsenta = (r) => r.dividendos + r.outros_isentos;
 // Abaixo do centil 10 a renda declarada é tão pequena que a composição oscila
 // de um centil para o outro; o gráfico começa ali.
 const PRIMEIRO_CENTIL_COMPOSICAO = 10;
+const PRIMEIRO_CENTIL_ALIQUOTA = 10;
 
 // Os números que o texto cita, tirados dos mesmos dados dos gráficos.
 export function fatosAchados({ aliquota, composicao, ano }) {
   const taxa = aliquota
-    .filter((r) => r.year === ano && Number.isFinite(r.effective_rate) && r.bin_code <= 120)
+    // Sem os 10 primeiros centis, como no relatório da SPE de 2025: renda quase
+    // nula faz o imposto estimado sobre aplicações dar alíquotas altas e sem sentido.
+    .filter((r) => r.year === ano && Number.isFinite(r.effective_rate) && r.bin_code > PRIMEIRO_CENTIL_ALIQUOTA && r.bin_code <= 120)
     .map((r) => ({ ...r, pos: posicaoLupa(r.bin_code) }))
     .sort((a, b) => a.pos - b.pos);
   const comp = composicao
@@ -111,7 +114,8 @@ export function graficoAliquotaAchado(fatos, { largura = 640, document } = {}) {
       lineHeight: 1.05, dx: compacto ? 0 : -4, fontSize: grande, fontWeight: 800, fill: paleta.destaque
     })
   ];
-  const teto = Math.max(0.12, Math.ceil(pico.effective_rate / 0.02) * 0.02);
+  // Folga de 2 p.p. acima do pico para caber o rótulo de duas linhas dentro do gráfico.
+  const teto = Math.max(0.12, Math.ceil((pico.effective_rate + 0.02) / 0.02) * 0.02);
   return base({
     largura, marcas, document,
     y: { domain: [0, teto], ticks: [0.05, 0.1].filter((t) => t <= teto), tickFormat: percentual(1), axis: "right", tickSize: 0, grid: true, label: null, insetTop: 4 },

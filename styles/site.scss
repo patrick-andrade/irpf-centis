@@ -150,7 +150,6 @@ a:focus-visible, button:focus-visible, .nav-link:focus-visible {
   max-width: 22ch;
 }
 .achado-lede { color: var(--irpf-suave); font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 44ch; }
-.achado-provisorio { color: var(--irpf-acento); font-size: .9em; font-weight: 700; white-space: nowrap; }
 .achado .cell-output-display { margin: 1.4rem 0 .6rem; }
 .achado-grafico svg { display: block; max-width: none; }
 .achado-nota { color: var(--irpf-suave); font-size: .88rem; line-height: 1.5; margin: .4rem 0 1.6rem; max-width: 60ch; }

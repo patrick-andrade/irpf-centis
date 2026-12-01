@@ -35,12 +35,12 @@ Oito anos de declarações do imposto de renda, lidas centil por centil. A conta
 ```{ojs}
 html`<p class="achado-numero">${pct1(fatos.topo.effective_rate)}</p>
 <h2>é a alíquota efetiva do 0,01% mais rico. No centil ${fatos.pico.bin_code}, ela chega a ${pct1(fatos.pico.effective_rate)}.</h2>
-<p class="achado-lede">A taxa sobe com a renda até perto do topo e depois despenca. <span class="achado-provisorio">Valores provisórios.</span></p>`
+<p class="achado-lede">A taxa sobe com a renda até perto do topo e depois despenca.</p>`
 ```
 
 ```{ojs}
 html`<div class="achado-grafico">${graficoAliquotaAchado(fatos, { largura: width })}</div>
-<p class="achado-nota">Imposto devido como fração da renda RB4 de cada grupo, Brasil, ${fatos.ano}. À direita da linha vertical, o 1% do topo aparece ampliado: cada ponto ali é um milésimo da distribuição, ou um décimo de milésimo no 0,1% do topo.</p>`
+<p class="achado-nota">Imposto de renda da pessoa física (ajuste anual mais o imposto estimado sobre rendimentos de tributação exclusiva) como fração da renda bruta de cada grupo, Brasil, ${fatos.ano}, pelo método do Ministério da Fazenda. A curva começa no centil 11. À direita da linha vertical, o 1% do topo aparece ampliado: cada ponto ali é um milésimo da distribuição, ou um décimo de milésimo no 0,1% do topo.</p>`
 ```
 
 ::: {.achado-explorar}

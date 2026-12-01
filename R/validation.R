@@ -84,9 +84,17 @@ validate_series_coverage <- function(distribution_bins) {
 # apareceu no gráfico, e depois de publicado.
 validate_effective_rate_range <- function(effective_tax) {
   rates <- effective_tax$effective_rate
-  finite <- rates[is.finite(rates)]
-  out_of_range <- sum(finite < 0 | finite > 1) +
-    sum(is.infinite(rates) | is.nan(rates))
+  # A faixa vale para as três medidas (principal, com tributos corporativos e
+  # só do ajuste); a cobertura, para a principal.
+  medidas <- intersect(effective_tax_measures, names(effective_tax))
+  out_of_range <- sum(vapply(medidas, function(m) {
+    x <- effective_tax[[m]]
+    finite <- x[is.finite(x)]
+    sum(finite < 0 | finite > 1) + sum(is.infinite(x) | is.nan(x))
+  }, numeric(1)))
+  if ("ranking_id" %in% names(effective_tax)) {
+    rates <- rates[effective_tax$ranking_id %in% rankings_with_exclusive_income]
+  }
   faixa <- tibble::tibble(
     check = "effective_rate_range",
     status = ifelse(length(rates) > 0L && out_of_range == 0L, "pass", "fail"),
@@ -100,17 +108,18 @@ validate_effective_rate_range <- function(effective_tax) {
       )
     )
   )
-  # A supressão da razão em conceitos estreitos não pode ser silenciosa: sem
-  # esta contagem, uma cobertura que caísse por defeito de parsing passaria
-  # como se fosse a regra conceitual funcionando.
+  # A supressão da razão não pode ser silenciosa: sem esta contagem, uma
+  # cobertura que caísse por defeito de parsing passaria como se fosse a regra
+  # conceitual funcionando. Conta só os conceitos em que a medida principal é
+  # definida (RB2, RB3 e RB4); nos demais ela é NA por construção.
   suprimidos <- sum(is.na(rates))
   cobertura <- tibble::tibble(
     check = "effective_rate_coverage",
     status = ifelse(suprimidos == 0L, "pass", "warn"),
     detail = paste0(
       suprimidos, " de ", length(rates),
-      " grupo(s) sem alíquota interpretável (imposto acima da renda do conceito",
-      " ou renda nula); concentrados nos conceitos estreitos RB5, RB9 e RB10"
+      " grupo(s) de RB2, RB3 e RB4 sem alíquota interpretável (renda nula ou",
+      " negativa, ou imposto acima da renda)"
     )
   )
   dplyr::bind_rows(faixa, cobertura)

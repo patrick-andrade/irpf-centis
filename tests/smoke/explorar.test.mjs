@@ -325,7 +325,7 @@ test("Visão geral: caixas, cartões de pergunta e links para as páginas", asyn
   await pagina.close();
 });
 
-test("Dados: os quatro CSV completos existem e têm cabeçalho", async () => {
+test("Dados: os cinco CSV completos existem e têm cabeçalho", async () => {
   const { pagina } = await abrir("explorar/dados.html");
   await pagina.waitForSelector("a[href$='.csv']");
   const resultados = await pagina.$$eval("a[href$='.csv']", (as) => Promise.all(as.map(async (a) => {
@@ -333,7 +333,7 @@ test("Dados: os quatro CSV completos existem e têm cabeçalho", async () => {
     const texto = await r.text();
     return { href: a.getAttribute("href"), status: r.status, primeira: texto.split("\n")[0] };
   })));
-  assert.equal(resultados.length, 4);
+  assert.equal(resultados.length, 5);
   for (const r of resultados) {
     assert.equal(r.status, 200, r.href);
     assert.match(r.primeira, /^"?[a-z_]+"?,/, r.href);

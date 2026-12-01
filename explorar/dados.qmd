@@ -26,6 +26,7 @@ Arquivos CSV completos, com os valores exatamente como as páginas Explorar os u
 - [Indicadores por ano, UF e conceito de renda](dados/csv/irpf-centis-indicadores.csv)
 - [Bens e dívidas por grupo](dados/csv/irpf-centis-bens-e-dividas-por-grupo.csv)
 - [Contagens dos grupos de topo](dados/csv/irpf-centis-contagens-do-topo.csv)
+- [Alíquota efetiva por grupo, com numerador e denominador de cada medida](dados/csv/irpf-centis-aliquota-efetiva-por-grupo.csv)
 - [Conceitos e indicadores](dados/csv/irpf-centis-conceitos-e-indicadores.csv)
 
 ```{ojs}

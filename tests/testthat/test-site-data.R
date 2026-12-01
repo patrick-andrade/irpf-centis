@@ -46,7 +46,8 @@ test_that("escreve todos os arquivos das páginas, com LF e sem carimbo de hora"
     "ufs.geojson", "visao-geral.json", "patrimonio-direto.json",
     "rendimentos/BR.json", "rendimentos/SP.json", "patrimonio/BR.json", "patrimonio/SP.json",
     "csv/irpf-centis-indicadores.csv", "csv/irpf-centis-bens-e-dividas-por-grupo.csv",
-    "csv/irpf-centis-contagens-do-topo.csv", "csv/irpf-centis-conceitos-e-indicadores.csv"
+    "csv/irpf-centis-contagens-do-topo.csv", "csv/irpf-centis-conceitos-e-indicadores.csv",
+    "csv/irpf-centis-aliquota-efetiva-por-grupo.csv", "literatura.json"
   )
   expect_true(all(file.exists(file.path(site$destino, esperados))))
   for (arquivo in file.path(site$destino, esperados)) {
@@ -177,7 +178,11 @@ test_that("figuras: alíquota por grupo agregado, Brasil, RB4", {
   destino <- withr::local_tempdir()
   caminho <- write_report_figure_data(e$effective_tax, destino = destino)
   r <- jsonlite::fromJSON(caminho)
-  expect_setequal(unique(r$aliquota_grupos$group), c("all", "top_10", "top_1", "top_0_1"))
+  expect_setequal(unique(r$aliquota_grupos$group), c("all", "top_10", "top_1", "top_0_7", "top_0_1", "top_0_01"))
+  expect_true(all(effective_tax_measures %in% names(r$aliquota_grupos)))
+  # A medida com tributos corporativos fica acima da principal quando há
+  # dividendos.
+  expect_true(all(r$aliquota_grupos$effective_rate_corporate >= r$aliquota_grupos$effective_rate))
 })
 
 test_that("fixtures de formatação compartilhadas com o JavaScript estão em dia", {

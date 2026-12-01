@@ -222,9 +222,9 @@ As tabelas abaixo vêm de
 [`config/schema/literature-benchmarks.csv`](https://github.com/patrick-andrade/irpf-centis/blob/main/config/schema/literature-benchmarks.csv),
 uma linha por número publicado, com a fonte e a página. A coluna **Nosso
 valor** traz o número do irpf-centis calculado com a definição da fonte, para o
-mesmo grupo e o mesmo ano. Onde ela diz "pendente", esse número ainda não foi
-calculado. Grupos definidos sobre adultos, anos fora de 2017–2024 e taxas com
-outros tributos não têm equivalente direto no estudo e servem como ordem de
+mesmo grupo e o mesmo ano. Onde ela traz um traço, a fonte usa outro universo
+(adultos em vez de declarações), outro ano, outros tributos ou outra fórmula de
+alíquota, e não há equivalente direto no estudo: a linha serve como ordem de
 grandeza.
 
 ```{r}

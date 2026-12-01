@@ -53,9 +53,9 @@ test_that("números da literatura saem em pt-BR com a precisão da fonte", {
                c("7,0%", "40.569.713", "R$ 4.743,95 bi"))
 })
 
-test_that("sem o JSON do pipeline, o nosso valor fica pendente; com ele, aparece", {
+test_that("sem o JSON do pipeline, o nosso valor fica com traço; com ele, aparece", {
   semjson <- confronto_literatura(nossos = ler_nossos_valores(tempfile(fileext = ".json")))
-  expect_true(all(semjson$`Nosso valor` == "pendente"))
+  expect_true(all(semjson$`Nosso valor` == "—"))
 
   caminho <- tempfile(fileext = ".json")
   jsonlite::write_json(
@@ -63,8 +63,8 @@ test_that("sem o JSON do pipeline, o nosso valor fica pendente; com ele, aparece
     caminho, auto_unbox = TRUE
   )
   comjson <- confronto_literatura(nossos = ler_nossos_valores(caminho))
-  expect_false(comjson$`Nosso valor`[[1]] == "pendente")
-  expect_true(all(comjson$`Nosso valor`[-1] == "pendente"))
+  expect_false(comjson$`Nosso valor`[[1]] == "—")
+  expect_true(all(comjson$`Nosso valor`[-1] == "—"))
   expect_match(comjson$Fonte[[1]], paste0("](", benchmarks$source_key[[1]], ".md)"), fixed = TRUE)
 })
 
@@ -78,4 +78,25 @@ test_that("cada tema vira uma tabela com legenda", {
 test_that("o glossário aponta para a página de fontes", {
   texto <- readLines(project_path("glossario.qmd"), encoding = "UTF-8", warn = FALSE)
   expect_true(any(grepl("fontes/index.qmd", texto, fixed = TRUE)))
+})
+
+test_that("nossos valores do confronto usam ids que existem no CSV de referência", {
+  e <- fixture_sintetica()
+  v <- valores_literatura(e$metrics, e$effective_tax)$valores
+  expect_gt(nrow(v), 0L)
+  expect_true(all(v$benchmark_id %in% benchmarks$benchmark_id))
+  expect_true(all(is.finite(v$value)))
+})
+
+test_that("o Gini comparado ao da SPE sai da renda bruta da alíquota, não da RB4", {
+  e <- fixture_sintetica()
+  # A fixture cobre 2023 e 2024; o Gini da SPE é de 2022.
+  e$effective_tax$year[e$effective_tax$year == 2024L] <- 2022L
+  antes <- valores_literatura(e$metrics, e$effective_tax)$valores
+  topo <- e$effective_tax$year == 2022L & e$effective_tax$share_lower >= 0.99 - 1e-9
+  e$effective_tax$income_gross[topo] <- 2 * e$effective_tax$income_gross[topo]
+  depois <- valores_literatura(e$metrics, e$effective_tax)$valores
+  valor <- function(v, id) v$value[v$benchmark_id == id]
+  expect_length(valor(antes, "spe2025_gini_declarantes"), 1L)
+  expect_gt(valor(depois, "spe2025_gini_declarantes"), valor(antes, "spe2025_gini_declarantes"))
 })

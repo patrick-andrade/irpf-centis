@@ -72,13 +72,15 @@ export function percentil(valores, precisao = null) {
 
 // Formata conforme o tipo do indicador: participação e alíquota em %, o resto
 // como índice. É o `format_metric()` do painel antigo.
+const medidasDeAliquota = ["effective_rate", "effective_rate_corporate", "rate_adjustment_only"];
+
 export function formatoIndicador(id, { precisaoIndice = 0.001, precisaoPercentual = 0.1 } = {}) {
-  const ehPercentual = /share$/.test(id) || id === "effective_rate";
+  const ehPercentual = /share$/.test(id) || medidasDeAliquota.includes(id);
   return ehPercentual ? percentual(precisaoPercentual) : indice(precisaoIndice);
 }
 
 export function ehParticipacao(id) {
-  return /share$/.test(id) || id === "effective_rate" || id === "debt_share";
+  return /share$/.test(id) || medidasDeAliquota.includes(id) || id === "debt_share";
 }
 
 // "Brasil, São Paulo e Pernambuco".

@@ -144,22 +144,25 @@ test_that("sem indicadores derivados o portão reprova", {
 
 test_that("razão não interpretável é suprimida e contada, não publicada", {
   bins <- tibble::tibble(
-    year = 2024L, geo_level = "national", geo_code = "BR", ranking_id = "RB5",
+    year = 2024L, geo_level = "national", geo_code = "BR", ranking_id = "RB4",
     bin_code = c(1L, 2L, 3L), is_leaf = TRUE,
     share_lower = c(0, 0.01, 0.02), share_upper = c(0.01, 0.02, 0.03),
     contributors = 100, rank_sum = c(1000, 0, 5), rank_cumulative = 1
   )
   components <- tibble::tibble(
-    year = 2024L, geo_level = "national", geo_code = "BR", ranking_id = "RB5",
+    year = 2024L, geo_level = "national", geo_code = "BR", ranking_id = "RB4",
     bin_code = c(1L, 2L, 3L), component_id = "tax_due",
     value_nominal = c(50, 10, 900)
   )
   rates <- effective_tax_rates(bins, components)
 
-  # Denominador bom: razão normal. Renda nula e imposto acima da renda: NA.
-  expect_equal(rates$effective_rate[rates$bin_code == 1L], 0.05)
-  expect_true(is.na(rates$effective_rate[rates$bin_code == 2L]))
-  expect_true(is.na(rates$effective_rate[rates$bin_code == 3L]))
+  # Denominador bom: razão normal. Renda nula e imposto acima da renda: NA,
+  # nas duas medidas.
+  for (medida in c("effective_rate", "rate_adjustment_only")) {
+    expect_equal(rates[[medida]][rates$bin_code == 1L], 0.05)
+    expect_true(is.na(rates[[medida]][rates$bin_code == 2L]))
+    expect_true(is.na(rates[[medida]][rates$bin_code == 3L]))
+  }
   # Os valores de origem seguem intactos na tabela.
   expect_equal(rates$tax_due[rates$bin_code == 3L], 900)
   expect_equal(rates$rank_sum[rates$bin_code == 3L], 5)
