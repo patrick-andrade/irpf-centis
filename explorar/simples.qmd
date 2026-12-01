@@ -239,7 +239,7 @@ cabecalhoCartao({ titulo: `Carga sobre a renda por renda média do grupo, Brasil
   const legenda = el("ul", { class: "legenda-classes", "aria-label": "Séries do gráfico" }, tipos.map(([serie]) =>
     el("li", {}, el("span", { class: "amostra", style: `background:${paleta.get(serie)}`, "aria-hidden": "true" }), serie)));
   return el("div", {}, legenda, el("div", { class: "grafico-explorar" }, cargaPorRenda(dados, {
-    cor: paleta, rotuloX: "Renda média do grupo da ordenação pelo Simples (R$ de 2024, escala log)", rotuloY: "Carga sobre a renda",
+    cor: paleta, rotuloX: "Renda média do grupo (R$ de 2024, escala log)", rotuloY: "Carga sobre a renda",
     largura: larguraGrafico(width), interativo: true, rotulos: false,
     tip: (d) => `${d.grupo} · ${d.serie}: ${pct(d.valor)} (renda média de ${brl(d.renda)})`,
     ariaLabel: `Linhas da carga sobre a renda dos grupos da ordenação pelo Simples, comparada ao assalariado e à RB4 de mesma renda, Brasil, ${ano}`,
