@@ -6,6 +6,24 @@ O formato segue *Keep a Changelog* e as versões públicas usarão versionamento
 
 ## [Não publicado]
 
+### Alíquota efetiva pelo método da Fazenda
+
+**Os valores publicados mudam.** A decisão está na [ADR 0004](docs/decisions/0004-aliquota-efetiva-metodo-fazenda.md).
+
+- **Medida principal.** Até a versão 0.3, a alíquota efetiva dividia só o imposto do ajuste anual pela renda RB4, e a RB4 inclui rendimentos de tributação exclusiva cujo imposto ficava de fora do numerador. A alíquota agora soma o imposto estimado sobre esses rendimentos e divide pela renda bruta, como no estudo da Secretaria de Política Econômica sobre o PL 1.087/2025. O projeto reproduz o valor publicado para 2022 (5,67% no 0,01% do topo).
+- **Valores de 2024 com a nova medida:**
+
+  | Grupo | Até a versão 0.3 | Agora |
+  |---|---|---|
+  | 0,01% do topo | 0,86% | 4,4% |
+  | 1% do topo | 3,0% | 5,9% |
+  | Todos os declarantes | 5,8% | 7,4% |
+- **Medida complementar com IRPJ/CSLL** atribuídos aos dividendos, com cerca de 17% sobre o lucro, e a medida antiga como decomposição. As três estão na página Rendimentos, com seletor, e no novo CSV `irpf-centis-aliquota-efetiva-por-grupo.csv`.
+- **Premissas como dado**, em `config/schema/tax-assumptions.csv` e `config/schema/plr-table.csv`.
+- **2023 ajustado como na SPE.** A Lei 14.754/2023 levou ganhos de vários anos para as aplicações financeiras e os outros exclusivos de 2023. Só para a alíquota, essas colunas são trocadas pelos valores de 2022 corrigidos, como no relatório da SPE de 2025. O 0,01% de 2023 fica em 4,6%, o valor publicado; sem o ajuste, seriam 9,3%. A regra está em `config/schema/tax-year-adjustments.csv`.
+- **Gráficos da alíquota sem os 10 primeiros centis**, como no mesmo relatório: são grupos de renda quase nula em que o imposto estimado sobre aplicações dá alíquotas altas e sem sentido. Os valores continuam na tabela e nos dados.
+- **Novas limitações:** as premissas de alíquota (21) e o ajuste de 2023 (22).
+
 ### Camada visual em Quarto + OJS
 
 A decisão e as medições estão na [ADR 0002](docs/decisions/0002-camada-visual-quarto-ojs.md).

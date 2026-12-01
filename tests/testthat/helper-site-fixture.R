@@ -72,7 +72,16 @@ fixture_sintetica <- function() {
         0.10 * .data$share_upper,
         0.10 * (1 - (.data$bin_code - 99L) / 25)
       ),
-      tax_due = .data$effective_rate * .data$rank_sum
+      tax_due = .data$effective_rate * .data$rank_sum,
+      income_adjustment = 0,
+      tax_exclusive_est = 0,
+      tax_corporate_est = 0.02 * .data$rank_sum,
+      tax_total = .data$tax_due,
+      income_gross = .data$rank_sum,
+      tax_total_corporate = .data$tax_total + .data$tax_corporate_est,
+      income_gross_corporate = .data$income_gross + .data$tax_corporate_est,
+      effective_rate_corporate = .data$tax_total_corporate / .data$income_gross_corporate,
+      rate_adjustment_only = .data$effective_rate
     )
 
   # O primeiro centil entra sem renda declarada: é o caso que precisa sair como

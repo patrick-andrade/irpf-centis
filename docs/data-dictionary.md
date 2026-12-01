@@ -16,7 +16,27 @@ Uma linha por chave distributiva e `component_id`. Contém o valor nominal, o va
 
 ## `effective_tax`
 
-Uma linha por chave distributiva das folhas disjuntas, com o imposto devido, a renda do conceito de ranking e a alíquota efetiva média do grupo (`effective_rate = tax_due / rank_sum`; `NA` quando a renda é nula ou não divulgada). Exportado em `data/processed/effective-tax.parquet` e, no recorte RB4, em `explorar/dados/rendimentos/<geo>.json`.
+Uma linha por chave distributiva das folhas disjuntas. Colunas:
+
+| Coluna | Conteúdo |
+|---|---|
+| `tax_due` | Imposto devido no ajuste |
+| `rank_sum` | Renda do conceito de ranking |
+| `income_adjustment` | Correção da renda nos anos atípicos (2023), só para a alíquota; zero nos demais |
+| `tax_exclusive_est` | Imposto estimado sobre os rendimentos exclusivos |
+| `tax_corporate_est` | IRPJ/CSLL atribuídos aos dividendos |
+| `tax_total`, `income_gross` | Numerador e denominador da medida principal |
+| `tax_total_corporate`, `income_gross_corporate` | Numerador e denominador da medida com tributos corporativos |
+
+As três medidas são:
+
+- `effective_rate = tax_total / income_gross`, a principal, pelo método da Fazenda;
+- `effective_rate_corporate = tax_total_corporate / income_gross_corporate`;
+- `rate_adjustment_only = tax_due / rank_sum`.
+
+Cada medida fica `NA` quando a renda é nula ou negativa, ou quando o imposto supera a renda. As duas primeiras também ficam `NA` fora de RB2, RB3 e RB4.
+
+A tabela é exportada em `data/processed/effective-tax.parquet`. No recorte RB4 aparece ainda em `explorar/dados/rendimentos/<geo>.json` (só as três medidas) e em `explorar/dados/csv/irpf-centis-aliquota-efetiva-por-grupo.csv` (com numeradores e denominadores).
 
 ## `distribution_metrics`
 
@@ -45,7 +65,7 @@ Uma linha por ano, geografia, ranking e grupo de topo (`top_10`, `top_1`, `top_0
 
 ## Dados das páginas Explorar
 
-`R/site_data.R` (`write_site_data()`, alvo `site_data`) escreve em `explorar/dados/` os JSON que as páginas leem no navegador e os quatro CSV completos da página de dados. As tabelas vêm em formato colunar (cada coluna é uma lista de valores), com `schema_version`, LF e sem carimbo de hora. Precisão: inteiros exatos, valores monetários ao real, proporções, alíquotas e índices com seis casas; `NA` vira `null`.
+`R/site_data.R` (`write_site_data()`, alvo `site_data`) escreve em `explorar/dados/` os JSON que as páginas leem no navegador e os cinco CSV completos da página de dados. As tabelas vêm em formato colunar (cada coluna é uma lista de valores), com `schema_version`, LF e sem carimbo de hora. Precisão: inteiros exatos, valores monetários ao real, proporções, alíquotas e índices com seis casas; `NA` vira `null`.
 
 | Arquivo | Conteúdo |
 |---|---|

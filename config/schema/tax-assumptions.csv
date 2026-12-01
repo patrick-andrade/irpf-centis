@@ -1,0 +1,10 @@
+component_id,layer,method,rate,source_key,note
+thirteenth_salary,exclusive,group_rate_grossup,,fazenda_spe2025,"Alíquota do ajuste anual do próprio grupo (imposto devido ÷ base de cálculo). O valor declarado é tratado como líquido: bruto = líquido ÷ (1 − t)."
+financial_income,exclusive,flat_grossup,0.15,fazenda_spe2025;gobetti2025,"15% sobre o rendimento bruto; o declarado é tratado como líquido: imposto = líquido × 0,15 ÷ 0,85."
+capital_gains,exclusive,flat_grossup,0.15,fazenda_spe2025;gobetti2025,"Idem aplicações financeiras."
+variable_income,exclusive,flat_grossup,0.15,fazenda_spe2025;gobetti2025,"Idem aplicações financeiras."
+interest_on_equity,exclusive,flat_grossup,0.15,fazenda_spe2025;gobetti2025,"Idem aplicações financeiras."
+other_exclusive,exclusive,flat_grossup,0.15,fazenda_spe2025;gobetti2025,"Idem aplicações financeiras."
+profit_sharing,exclusive,plr_table,0.125,fazenda_spe2025;gobetti2025,"Supõe que 1/8 dos declarantes do grupo recebeu PLR e aplica a tabela exclusiva da PLR (plr-table.csv) ao valor médio por beneficiário."
+accumulated_income,exclusive,none,,fazenda_spe2025,"O estudo da Fazenda não estima imposto sobre rendimentos recebidos acumuladamente; mantido sem imposto para reproduzir o método."
+dividends,corporate,flat_grossup,0.17,gobetti2025,"Camada secundária. IRPJ/CSLL efetivo médio de cerca de 17% sobre o lucro (todos os regimes) atribuído a quem recebe o dividendo: imposto = dividendos × 0,17 ÷ 0,83."

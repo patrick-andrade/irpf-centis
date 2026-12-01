@@ -100,23 +100,41 @@ if (has_data) {
 
 ## Tributação efetiva
 
-A alíquota efetiva média divide o imposto devido pela renda RB4 de cada grupo da distribuição. Como a RB4 inclui rendimentos isentos e sujeitos à tributação exclusiva, a curva mede a carga sobre a renda ampla declarada — leitura na linha de @gobetti_orair2017 sobre a progressividade limitada do IRPF no topo. Por serem médias de grupos, as alíquotas não captam a variação interna a cada grupo.
+A alíquota efetiva média segue o método do estudo da Secretaria de Política Econômica sobre o PL 1.087/2025 [@fazenda_spe2025]. O numerador soma o imposto devido no ajuste anual e o imposto estimado sobre os rendimentos de tributação exclusiva ou definitiva. O denominador é a renda bruta do grupo: a RB4 acrescida desse imposto. As tabelas da Receita trazem os rendimentos exclusivos sem o imposto retido sobre eles, por isso a estimativa usa premissas de alíquota. O 13º salário é tributado à alíquota média do ajuste do próprio grupo, e aplicações financeiras, ganhos de capital, renda variável e JCP a 15%. A PLR segue sua tabela própria, supondo que um oitavo dos declarantes do grupo a recebe. Com esse método, o projeto reproduz o valor publicado pela Fazenda para 2022: 5,67% no 0,01% do topo.
 
-![Alíquota efetiva média por posição na distribuição da RB4, ano mais recente](figuras/f3-aliquota-curva.svg){#fig-aliquota-curva fig-alt="Curva da alíquota efetiva média ao longo dos percentis 1 a 99, começando no zero. A alíquota fica próxima de zero até o percentil 15, sobe de forma contínua a partir daí e chega a cerca de 9,9% no percentil 90, estabilizando até o percentil 99. Uma faixa sombreada marca o último 1% da distribuição, detalhado no gráfico seguinte." width="100%"}
+Como a RB4 também inclui os rendimentos isentos, a curva mede a carga sobre a renda ampla declarada. É a leitura de @gobetti_orair2017 sobre a progressividade limitada do IRPF no topo. Por serem médias de grupos, as alíquotas não captam a variação interna a cada grupo.
+
+![Alíquota efetiva média por posição na distribuição da RB4, ano mais recente](figuras/f3-aliquota-curva.svg){#fig-aliquota-curva fig-alt="Curva da alíquota efetiva média ao longo dos percentis 11 a 99, com eixo começando no zero. A alíquota fica abaixo de 1% até o percentil 30, sobe de forma contínua a partir daí, chega a cerca de 11,7% perto do percentil 93 e recua para 9,5% no percentil 99. Uma faixa sombreada marca o último 1% da distribuição, detalhado no gráfico seguinte." width="100%"}
 
 O último por cento da distribuição concentra 19 grupos divulgados, que em escala
 de percentil ocupariam 1% da largura do gráfico acima. O gráfico seguinte dá a
 cada um desses grupos a mesma largura e começa pelo centil 99, que fica fora do
 top 1% e serve de referência.
 
-![Alíquota efetiva média no centil 99 e nos 19 grupos disjuntos do top 1%, ano mais recente](figuras/f4-aliquota-topo.svg){#fig-aliquota-topo fig-alt="Alíquota efetiva média no centil 99 e nos 19 grupos divulgados do top 1%, cada um com a mesma largura no eixo horizontal. A alíquota parte de cerca de 7,4% no centil 99, de referência, cai de forma contínua ao longo dos décimos do top 1% e do top 0,1%, e chega a 0,9% no último grupo, o 0,01% mais rico." width="100%"}
+![Alíquota efetiva média no centil 99 e nos 19 grupos disjuntos do top 1%, ano mais recente](figuras/f4-aliquota-topo.svg){#fig-aliquota-topo fig-alt="Alíquota efetiva média no centil 99 e nos 19 grupos divulgados do top 1%, cada um com a mesma largura no eixo horizontal. A alíquota parte de cerca de 9,5% no centil 99, de referência, cai de forma contínua ao longo dos décimos do top 1% e do top 0,1%, e chega a 4,4% no último grupo, o 0,01% mais rico." width="100%"}
 
-A queda decorre da composição da renda no topo: rendimentos isentos e sujeitos à
-tributação exclusiva ganham peso conforme se sobe na distribuição, e a RB4 os
-inclui. É a leitura de @gobetti_orair2017 sobre a progressividade limitada do
-IRPF nos estratos superiores.
+A queda decorre da composição da renda no topo. Os rendimentos isentos, sobretudo
+lucros e dividendos, ganham peso conforme se sobe na distribuição: são três
+quartos da renda RB4 do 0,01% do topo em 2024. A RB4 os inclui, mas eles não pagam
+imposto na pessoa física. É a leitura de @gobetti_orair2017 sobre a
+progressividade limitada do IRPF nos estratos superiores.
 
-![Evolução da alíquota efetiva média por grupos da distribuição](figuras/f5-aliquota-grupos.svg){#fig-aliquota-grupos fig-alt="Quatro séries de alíquota efetiva média entre 2017 e 2024, com eixo vertical começando no zero e rótulos no fim de cada linha. A alíquota de todos os declarantes fica entre 5,6% e 6,0%, exceto em 2018. A do top 1% cai de 4,4% em 2017 para 3,0% em 2024, e a do top 0,1% permanece abaixo dela em todo o período. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+Uma medida complementar soma o IRPJ e a CSLL atribuídos aos dividendos, com uma
+alíquota efetiva média de cerca de 17% sobre o lucro das empresas
+[@gobetti2025]. Com ela, a carga do topo fica em torno de 12% a 13% em 2024,
+próxima da dos grupos logo abaixo. A queda do IRPF no topo é, em boa parte, a
+contrapartida da isenção dos dividendos. A medida está na página Rendimentos do
+Explorar, ao lado da principal.
+
+![Evolução da alíquota efetiva média por grupos da distribuição](figuras/f5-aliquota-grupos.svg){#fig-aliquota-grupos fig-alt="Cinco séries de alíquota efetiva média entre 2017 e 2024, com eixo vertical começando no zero e rótulos no fim de cada linha. A alíquota de todos os declarantes fica entre 7,2% e 7,5%, exceto em 2018. A do top 1% cai de 7,7% em 2017 para 5,9% em 2024; a do top 0,01%, de 6,7% para 4,4%, abaixo das demais a partir de 2019. Uma faixa sombreada marca 2018, ano não comparável aos demais." width="100%"}
+
+Em 2023, o top 0,01% declara R$ 155 bilhões em aplicações financeiras e R$ 77
+bilhões em outros rendimentos exclusivos, contra R$ 14 bilhões e R$ 3 bilhões em
+2022. O salto coincide com a Lei 14.754/2023, que levou para aquele ano ganhos de
+vários anos em fundos fechados e no exterior. Para a alíquota efetiva, o projeto
+segue @fazenda_relatorio2025: troca essas duas colunas de 2023 pelos valores de
+2022 corrigidos. Com isso reproduz os 4,6% que o relatório publica para o 0,01%
+daquele ano; sem o ajuste, seriam 9,3%.
 
 # Bens, direitos e dívidas
 
