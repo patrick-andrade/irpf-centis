@@ -11,6 +11,20 @@ test_that("resolve_field_ids mapeia por regex, marca não mapeados e desduplica"
   expect_equal(ids, c("centile", "contributors", "unmapped_3", "tax_due", "tax_due__duplicate_1"))
 })
 
+test_that("o acumulado do ranking não captura os rendimentos recebidos acumuladamente", {
+  # O padrão antigo (`acumulad`) casava primeiro com rank_cumulative, e a coluna
+  # de RRA chegava aos componentes com o id errado.
+  headers <- c(
+    "Centil", "RB4 Acumulado do Centil", "RTB Acumulada do Centil", "Acumulado do RB4",
+    "Rendimentos Recebidos Acumuladamente"
+  )
+  ids <- resolve_field_ids(headers)
+  expect_equal(ids, c(
+    "centile", "rank_cumulative", "rank_cumulative__duplicate_1", "rank_cumulative__duplicate_2",
+    "accumulated_income"
+  ))
+})
+
 test_that("código fracionário não é truncado para um centil válido", {
   expect_equal(parse_bin_code(c("1", "1,5", "Inf", NA, "120", "121")),
                c(1L, NA_integer_, NA_integer_, NA_integer_, 120L, NA_integer_))
