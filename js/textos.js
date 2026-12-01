@@ -17,11 +17,37 @@ export const avisoUniverso = "Os dados representam declarações válidas do IRP
 
 // Variação contra o ano anterior: "+0,006 ponto ante 2023". Quando a
 // comparação toca 2018, a ressalva vai junto.
+// Ressalva de um ano, para dicas e caixas de leitura: "2018 não é comparável",
+// "2023 é atípico". Anos sem ressalva devolvem "".
+export function ressalvaAno(ano) {
+  if (ano === 2018) return "2018 não é comparável";
+  if (ano === 2023) return "2023 é atípico (Lei 14.754/2023)";
+  return "";
+}
+
+// Descrição das faixas para tecnologia assistiva, conforme os anos da série.
+export function descricaoFaixas(anos) {
+  const faixas = [
+    anos.includes(2018) ? "2018, ano não comparável" : null,
+    anos.includes(2023) ? "2023, ano atípico" : null
+  ].filter(Boolean);
+  if (faixas.length === 0) return "";
+  return faixas.length === 1 ? `A faixa sombreada marca ${faixas[0]}` : `As faixas sombreadas marcam ${faixas.join(" e ")}`;
+}
+
+// Por que 2023 fica sombreado. Vale para qualquer geografia e indicador.
+export const nota2023 = "O ano-calendário 2023 fica sombreado por ser atípico: a Lei 14.754/2023 " +
+  "permitiu atualizar bens no exterior a valor de mercado e tributou os rendimentos acumulados dos " +
+  "fundos fechados, e esses ganhos de vários anos entraram nas declarações de 2023 como rendimentos " +
+  "de tributação exclusiva. O topo da distribuição sobe nesse ano e volta em 2024.";
+
+// A comparação que toca 2023 (ou 2018) leva a ressalva junto.
 export function variacao(atual, anterior, formatar, unidade, ano) {
   if (!Number.isFinite(atual) || !Number.isFinite(anterior)) return null;
   const delta = atual - anterior;
   const sinal = delta > 0 ? "+" : delta < 0 ? "\u2212" : "=";
-  const ressalva = ano === 2018 || ano === 2019 ? " (2018 não comparável)" : "";
+  const ressalva = ano === 2018 || ano === 2019 ? " (2018 não comparável)"
+    : ano === 2023 || ano === 2024 ? " (2023 atípico)" : "";
   return `${sinal}${formatar(Math.abs(delta))} ${unidade} ante ${ano - 1}${ressalva}`;
 }
 

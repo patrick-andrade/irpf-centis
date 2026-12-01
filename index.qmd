@@ -1,42 +1,75 @@
 ---
+pagetitle: "IRPF por centis"
 toc: false
 ---
 
-:::: {.landing-hero}
-<p class="landing-kicker">Economia aplicada · Brasil</p>
+```{ojs}
+//| output: false
+import {
+  paraLinhas, fatosAchados, graficoAliquotaAchado, graficoComposicaoAchado, parcelaIsenta, percentual
+} from "./assets/js/irpf-viz.js"
+```
 
-# Renda, imposto e patrimônio no IRPF
+```{ojs}
+//| output: false
+rendimentosBr = FileAttachment("explorar/dados/rendimentos/BR.json").json()
+dadosAchados = FileAttachment("explorar/dados/achados.json").json()
+composicao = paraLinhas(dadosAchados.composicao)
+anoAchados = Math.max(...composicao.map((r) => r.year))
+fatos = fatosAchados({ aliquota: paraLinhas(rendimentosBr.aliquota), composicao, ano: anoAchados })
+pct1 = percentual(0.1)
+pct0 = percentual(1)
+```
 
-Estudo descritivo e reprodutível da distribuição entre **declarações válidas do IRPF**. Explore os resultados por centil, ano e unidade da Federação.
+::: {.home-abertura}
+# Quem está no topo paga menos imposto do que quem está logo abaixo.
 
-::: {.landing-actions}
-[Ler os principais achados](reports/executive-summary.html) [Explorar os dados](explorar/index.html)
+Oito anos de declarações do imposto de renda, lidas centil por centil. A conta do topo fecha porque a maior parte do que ele ganha é isenta.
+
+::: {.home-seta}
+[Os achados, um por vez ↓](#achado-aliquota)
 :::
-::::
-
-:::: {.landing-facts}
-::: {.landing-fact}
-**2017–2024**
-
-<span>Renda e tributação por ano-calendário</span>
 :::
-::: {.landing-fact}
-**2006–2021**
 
-<span>Série de patrimônio com ordenação direta</span>
-:::
-::: {.landing-fact}
-**118 grupos**
+::: {#achado-aliquota .achado}
+```{ojs}
+html`<p class="achado-numero">${pct1(fatos.topo.effective_rate)}</p>
+<h2>é a alíquota efetiva do 0,01% mais rico. No centil ${fatos.pico.bin_code}, ela chega a ${pct1(fatos.pico.effective_rate)}.</h2>
+<p class="achado-lede">A taxa sobe com a renda até perto do topo e depois despenca.</p>`
+```
 
-<span>Faixas disjuntas para detalhar o topo</span>
+```{ojs}
+html`<div class="achado-grafico">${graficoAliquotaAchado(fatos, { largura: width })}</div>
+<p class="achado-nota">Imposto de renda da pessoa física (ajuste anual mais o imposto estimado sobre rendimentos de tributação exclusiva) como fração da renda bruta de cada grupo, Brasil, ${fatos.ano}, pelo método do Ministério da Fazenda. A curva começa no centil 11. À direita da linha vertical, o 1% do topo aparece ampliado: cada ponto ali é um milésimo da distribuição, ou um décimo de milésimo no 0,1% do topo.</p>`
+```
+
+::: {.achado-explorar}
+[Veja a curva do seu estado](explorar/rendimentos.html)
 :::
-::::
+:::
+
+::: {#achado-isencao .achado}
+```{ojs}
+html`<p class="achado-numero">${pct0(parcelaIsenta(fatos.cTopo))}</p>
+<h2>da renda do 0,01% mais rico é isenta. ${pct0(fatos.cTopo.dividendos)} são lucros e dividendos.</h2>
+<p class="achado-lede">No centil 50, a parte isenta é ${pct0(parcelaIsenta(fatos.c50))}. A tabela progressiva quase não alcança o topo: lá, ela incide sobre ${pct0(fatos.cTopo.tributavel)} da renda.</p>`
+```
+
+```{ojs}
+html`<div class="achado-grafico">${graficoComposicaoAchado(fatos, { largura: width })}</div>
+<p class="achado-nota">Composição da renda declarada por centil, Brasil, ${fatos.ano}, a partir do centil 10. Acima da linha escura, o que é isento: lucros e dividendos (verde-escuro) e outros rendimentos isentos (verde-claro). Abaixo dela, a tributação exclusiva na fonte (cinza médio) e o que passa pela tabela progressiva (cinza claro). Heranças e doações ficam fora.</p>`
+```
+
+::: {.achado-explorar}
+[Abra a composição completa](explorar/rendimentos.html)
+:::
+:::
 
 ::: {.callout-important title="Quem os números representam"}
 Os resultados descrevem **declarações válidas do IRPF**, não toda a população brasileira. Uma declaração pode reunir titular, dependentes e declaração conjunta. Os índices são aproximações calculadas com dados agrupados divulgados pela Receita Federal.
 :::
 
-## Escolha uma leitura
+## Para ler mais
 
 :::: {.landing-grid}
 ::: {.landing-card}

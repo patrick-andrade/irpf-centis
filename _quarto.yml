@@ -20,6 +20,11 @@ project:
     - explorar/dados.qmd
     - glossario.qmd
     - explorar/estados.qmd
+    # Página de fontes e uma ficha por publicação. O README da pasta é para
+    # quem navega pelo repositório e não vira página do site.
+    - fontes/index.qmd
+    - fontes/*.md
+    - "!fontes/README.md"
   resources:
     - styles/fonts/*
     # Dados das páginas Explorar. Os arquivos por geografia são lidos com nome
@@ -51,6 +56,8 @@ website:
             text: "Metodologia"
           - href: glossario.qmd
             text: "Glossário"
+          - href: fontes/index.qmd
+            text: "Fontes e literatura"
           - href: docs/limitations.md
             text: "Limitações"
           - href: reports/technical-appendix.qmd
@@ -84,6 +91,16 @@ execute:
 format:
   html:
     theme: [default, styles/site.scss]
+    # Archivo (OFL) com os eixos de largura e peso, do Google Fonts. O
+    # subconjunto latino não traz as setas nem o "≈", que a fonte tem: o
+    # segundo link pede só esses glifos (unicode-range próprio), para que as
+    # setas dos links e dos eixos não caiam numa fonte do sistema.
+    include-in-header:
+      text: |
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&text=%E2%86%92%E2%86%93%E2%89%88&display=swap">
     toc: true
     toc-depth: 3
     code-fold: true

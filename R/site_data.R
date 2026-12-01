@@ -208,12 +208,19 @@ escrever_geojson <- function(objeto, caminho) {
 }
 
 # Variação contra o ano anterior para as caixas de valor: "+0,006 ponto ante
-# 2023". Quando a comparação toca 2018, a ressalva vai junto.
+# 2023". Quando a comparação toca 2018 ou 2023, a ressalva vai junto (as mesmas
+# frases de `variacao()` em js/textos.js).
 texto_variacao <- function(atual, anterior, formatar, unidade, ano) {
   if (!is.finite(atual) || !is.finite(anterior)) return(NA_character_)
   delta <- atual - anterior
   sinal <- if (delta > 0) "+" else if (delta < 0) "\u2212" else "="
-  ressalva <- if (as.integer(ano) %in% c(2018L, 2019L)) " (2018 não comparável)" else ""
+  ressalva <- if (as.integer(ano) %in% c(2018L, 2019L)) {
+    " (2018 não comparável)"
+  } else if (as.integer(ano) %in% c(2023L, 2024L)) {
+    " (2023 atípico)"
+  } else {
+    ""
+  }
   paste0(sinal, formatar(abs(delta)), " ", unidade, " ante ", as.integer(ano) - 1L, ressalva)
 }
 
@@ -262,7 +269,7 @@ visao_geral_site <- function(metrics, effective_tax, wealth_bins, geografias) {
       pergunta = "A desigualdade entre declarantes aumentou?",
       resposta = paste0(
         "O Gini agrupado foi de ", ind(linha(primeiro)$gini_grouped), " em ", primeiro,
-        " a ", ind(linha(ultimo)$gini_grouped), " em ", ultimo, ". O ano de 2018 não é comparável."
+        " a ", ind(linha(ultimo)$gini_grouped), " em ", ultimo, ". O ano de 2018 não é comparável, e 2023 é atípico."
       )
     )
   }
@@ -429,6 +436,8 @@ write_site_data <- function(income_components, metrics, effective_tax, wealth_bi
   ), "patrimonio-direto.json")
 
   escrever(visao_geral_site(metrics, effective_tax[effective_tax$ranking_id == "RB4", , drop = FALSE], wealth_bins, geografias), "visao-geral.json")
+  # Nossos valores para o confronto com a literatura (fontes/index.qmd).
+  escrever(valores_literatura(metrics, effective_tax), "literatura.json")
 
   esquema <- dplyr::bind_rows(
     dplyr::transmute(rankings, tipo = "conceito_de_renda", id = .data$ranking_id, rotulo = .data$label, definicao = .data$definition),

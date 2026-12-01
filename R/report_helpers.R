@@ -68,6 +68,38 @@ latest_metrics_table <- function(metrics, ranking = "RB4") {
     dplyr::arrange(dplyr::desc(.data$`Gini agrupado`))
 }
 
+# Participação no topo com o grupo de tamanho fixo: as `fracao` declarações de
+# maior renda do primeiro ano, mantidas em número nos anos seguintes. Isola o
+# efeito do crescimento do universo declarante sobre a participação do topo.
+# Dentro do grupo de fronteira, interpolação linear (os grupos do topo têm 0,1%
+# ou menos das declarações, então o erro é desprezível).
+participacao_grupo_fixo <- function(bins, ranking = "RB4", geo = "BR", fracao = 0.01) {
+  folhas <- c(1:99, 101:109, 111:120)
+  b <- bins[bins$ranking_id == ranking & bins$geo_code == geo & bins$bin_code %in% folhas, , drop = FALSE]
+  if (nrow(b) == 0L) return(tibble::tibble())
+  anos <- sort(unique(b$year))
+  base <- b[b$year == anos[[1]], , drop = FALSE]
+  tamanho <- round(fracao * sum(base$contributors))
+  topo <- function(d, k) {
+    d <- d[order(-d$share_lower), , drop = FALSE]
+    acumulado <- cumsum(d$contributors)
+    i <- which(acumulado >= k)[[1]]
+    cheios <- if (i > 1L) sum(d$rank_sum[seq_len(i - 1L)]) else 0
+    faltam <- k - (if (i > 1L) acumulado[[i - 1L]] else 0)
+    (cheios + faltam * d$rank_sum[[i]] / d$contributors[[i]]) / sum(d$rank_sum)
+  }
+  dplyr::bind_rows(lapply(anos, function(ano) {
+    d <- b[b$year == ano, , drop = FALSE]
+    tibble::tibble(
+      year = ano,
+      declaracoes = sum(d$contributors),
+      tamanho = tamanho,
+      publicado = topo(d, round(fracao * sum(d$contributors))),
+      fixo = topo(d, tamanho)
+    )
+  }))
+}
+
 executive_findings <- function(metrics) {
   national <- metrics |>
     dplyr::filter(.data$geo_code == "BR", .data$ranking_id == "RB4") |>

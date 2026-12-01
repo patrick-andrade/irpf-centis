@@ -47,7 +47,7 @@ test_that("escreve todos os arquivos das páginas, com LF e sem carimbo de hora"
     "rendimentos/BR.json", "rendimentos/SP.json", "patrimonio/BR.json", "patrimonio/SP.json",
     "csv/irpf-centis-indicadores.csv", "csv/irpf-centis-bens-e-dividas-por-grupo.csv",
     "csv/irpf-centis-contagens-do-topo.csv", "csv/irpf-centis-conceitos-e-indicadores.csv",
-    "csv/irpf-centis-aliquota-efetiva-por-grupo.csv"
+    "csv/irpf-centis-aliquota-efetiva-por-grupo.csv", "literatura.json"
   )
   expect_true(all(file.exists(file.path(site$destino, esperados))))
   for (arquivo in file.path(site$destino, esperados)) {
@@ -158,7 +158,8 @@ test_that("visão geral: cartões redigidos e variação com ressalva de 2018", 
   expect_true(all(c("topos", "evolucao", "rendimentos", "estados", "bens") %in% chaves))
   expect_match(v$perguntas[[which(chaves == "topos")]]$resposta, "20,0%", fixed = TRUE)
   expect_match(v$perguntas[[which(chaves == "estados")]]$resposta, "Rio de Janeiro", fixed = TRUE)
-  expect_equal(texto_variacao(0.25, 0.27, function(x) fmt_index(100 * x, 0.1), "p.p.", 2024), "−2,0 p.p. ante 2023")
+  expect_equal(texto_variacao(0.25, 0.27, function(x) fmt_index(100 * x, 0.1), "p.p.", 2024), "−2,0 p.p. ante 2023 (2023 atípico)")
+  expect_equal(texto_variacao(0.25, 0.27, function(x) fmt_index(100 * x, 0.1), "p.p.", 2022), "−2,0 p.p. ante 2021")
   expect_equal(texto_variacao(0.6, 0.55, function(x) fmt_index(x, 0.001), "ponto", 2019), "+0,050 ponto ante 2018 (2018 não comparável)")
   expect_true(is.na(texto_variacao(0.6, NA, identity, "ponto", 2024)))
 })

@@ -31,3 +31,24 @@ test_that("achados do sumário usam vírgula decimal e não inventam variação"
   subiu$top_1_share[subiu$year == 2024] <- 0.25
   expect_true(any(grepl("aumentou de 20,0% para 25,0%", executive_findings(subiu), fixed = TRUE)))
 })
+
+test_that("participação com grupo fixo isola o crescimento do universo", {
+  # Ano 1: 100 declarações; ano 2: as mesmas 100 mais 100 de renda zero na base.
+  folhas <- c(1:99, 101:109, 111:120)
+  grupo <- function(ano, n_base) {
+    tibble::tibble(
+      year = ano, ranking_id = "RB4", geo_code = "BR", bin_code = folhas,
+      share_lower = seq(0, 1, length.out = length(folhas) + 1)[-(length(folhas) + 1)],
+      contributors = c(n_base, rep(1, length(folhas) - 1L)),
+      rank_sum = c(0, seq_len(length(folhas) - 1L))
+    )
+  }
+  bins <- dplyr::bind_rows(grupo(2017, 1), grupo(2024, 101))
+  r <- participacao_grupo_fixo(bins, fracao = 0.05)
+  expect_equal(r$year, c(2017, 2024))
+  expect_equal(r$tamanho, c(6, 6))
+  # Com o grupo fixo, a participação não muda: só entrou gente sem renda.
+  expect_equal(r$fixo[[1]], r$fixo[[2]])
+  # O grupo proporcional cresce com o universo e desce na distribuição.
+  expect_gt(r$publicado[[2]], r$fixo[[2]])
+})

@@ -22,7 +22,23 @@ O formato segue *Keep a Changelog* e as versões públicas usarão versionamento
 - **Premissas como dado**, em `config/schema/tax-assumptions.csv` e `config/schema/plr-table.csv`.
 - **2023 ajustado como na SPE.** A Lei 14.754/2023 levou ganhos de vários anos para as aplicações financeiras e os outros exclusivos de 2023. Só para a alíquota, essas colunas são trocadas pelos valores de 2022 corrigidos, como no relatório da SPE de 2025. O 0,01% de 2023 fica em 4,6%, o valor publicado; sem o ajuste, seriam 9,3%. A regra está em `config/schema/tax-year-adjustments.csv`.
 - **Gráficos da alíquota sem os 10 primeiros centis**, como no mesmo relatório: são grupos de renda quase nula em que o imposto estimado sobre aplicações dá alíquotas altas e sem sentido. Os valores continuam na tabela e nos dados.
-- **Novas limitações:** as premissas de alíquota (21) e o ajuste de 2023 (22).
+- **Novas limitações:** as premissas de alíquota (23) e o ajuste de 2023 (24).
+
+### Página inicial narrativa e identidade "Manchete em verde"
+
+- **A página inicial conta os achados.** Cada achado ocupa uma tela, com o número de impacto, um título que completa a frase do número, um gráfico com chamadas e o link para a página Explorar correspondente. Os dois primeiros:
+  - a alíquota efetiva sobe até perto do topo e cai dentro dele;
+  - no 0,01% do topo, a maior parte da renda é isenta, e quase metade são lucros e dividendos.
+  
+  Os números do texto saem dos mesmos dados dos gráficos.
+- **Composição da renda por centil** em `explorar/dados/achados.json` (`R/achados.R`, alvo `site_achados`): parcela tributável na tabela, de tributação exclusiva, de lucros e dividendos e de outros isentos em cada grupo, Brasil, RB4.
+- **Nova identidade visual**, escolhida num protótipo com três direções. Os títulos e o texto usam Archivo, com o eixo de largura (servida pelo Google Fonts). A tinta é ardósia (#1C2126), os cinzas são frios e há um acento só, o verde-floresta (#0B6B4F, 6,5:1), que nos achados marca o que é isento. A condensada dos títulos sai do site; os PDFs continuam em Noto.
+
+### Fontes e literatura
+
+- **Página `fontes/`** com bibliografia anotada por tema (dados oficiais, concentração no topo, taxa efetiva e progressividade, métodos para dados agrupados) e uma ficha de leitura por publicação: definição de renda e de imposto, dados e ano, fórmulas e números com a página.
+- **Confronto com a literatura:** valores publicados pela Receita, pela Fazenda, por Gobetti e Orair, Medeiros, Souza e Castro, Souza, Morgan e o WID, lidos de `config/schema/literature-benchmarks.csv`, ao lado da coluna com o valor do estudo.
+- **Bibliografia ampliada** no `references.bib` e no `references.csv`, com as mesmas chaves. O glossário aponta para a nova página.
 
 ### Camada visual em Quarto + OJS
 

@@ -71,6 +71,10 @@ Decisões que o pipeline não negocia:
 
 No arquivo oficial de 2018 o grupo do top 0,01% traz valores que destoam dos anos vizinhos em duas ordens de grandeza. Os 117 demais grupos seguem a tendência. Os números são os publicados, foram conferidos contra a origem e são preservados sem correção; o ano fica sinalizado e as séries acompanham a variante calculada sem esse grupo.
 
+## Ressalva de 2023
+
+O ano-calendário 2023 é atípico. A Lei 14.754/2023 permitiu atualizar bens e aplicações no exterior a valor de mercado em 31 de dezembro de 2023, com imposto definitivo de 8% sobre a diferença, e tributou os rendimentos acumulados até aquela data nos fundos fechados. Esses ganhos, formados ao longo de vários anos, entraram nas declarações de 2023 como rendimentos de tributação exclusiva ("aplicações financeiras" e "outros"). No 0,01% mais rico, esses dois itens passam de 6,5% da renda RB4 em 2022 para 45,9% em 2023 e voltam a 10,2% em 2024. Os números são os publicados; o ano fica sinalizado nas séries. O Ministério da Fazenda trata 2023 da mesma forma no relatório de distribuição da renda de 2025 ([ficha](../fontes/fazenda_relatorio2025.html)).
+
 ## Código, documentação e fontes
 
 - [Repositório no GitHub](https://github.com/patrick-andrade/irpf-centis): pipeline, contratos de dados e testes.

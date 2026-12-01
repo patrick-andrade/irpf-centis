@@ -11,7 +11,8 @@ import {
   paraLinhas, series, seletor, grupoFiltros, leitura, tabela, rodape, subnav, el, html,
   lerEstado, valorInicial, publicarEstado, percentual, contagem, coresOrdinais, cores,
   caixaValor, variacao, fraseContagem, notaUnidade, fonteReceita, blocoConceitos,
-  glossarioDe, opcoesGeografia, opcoesAno, cabecalhoCartao, Plot, larguraGrafico
+  glossarioDe, opcoesGeografia, opcoesAno, cabecalhoCartao, Plot, larguraGrafico,
+  ressalvaAno, descricaoFaixas, nota2023
 } from "../assets/js/irpf-viz.js"
 ```
 
@@ -107,9 +108,9 @@ viewof ponto = series(serie, {
   // A linha tracejada liga o gráfico às caixas acima: é o ano escolhido.
   extrasAntes: [Plot.ruleX([ano], { stroke: cores.referencia, strokeDasharray: "4,3", strokeWidth: 1 })],
   largura: larguraGrafico(width), alturaPainel: 340, interativo: true,
-  tip: (d) => `${d.ano} · ${d.serie}: ${pct(d.valor)}` + (d.ano === 2018 ? "\n2018 não é comparável" : ""),
+  tip: (d) => `${d.ano} · ${d.serie}: ${pct(d.valor)}` + (ressalvaAno(d.ano) ? `\n${ressalvaAno(d.ano)}` : ""),
   ariaLabel: `Séries da participação do top 10%, do top 1% e do top 0,1% na renda RB4 declarada, ${nome}, por ano-calendário`,
-  ariaDescription: "A faixa sombreada marca 2018, ano não comparável; a linha tracejada marca o ano escolhido. Os valores estão na aba Tabela."
+  ariaDescription: [descricaoFaixas(anos), "a linha tracejada marca o ano escolhido. Os valores estão na aba Tabela."].filter(Boolean).join("; ")
 })
 ```
 
@@ -151,7 +152,7 @@ tabela({
     caixaLeitura.atualizar("");
   } else {
     let texto = `${a} · ${doAno.map((d) => `${d.serie}: ${d.valor === null ? "sem valor divulgado" : pct(d.valor)}`).join(" · ")}`;
-    if (a === 2018) texto += " · 2018 não é comparável";
+    if (ressalvaAno(a)) texto += ` · ${ressalvaAno(a)}`;
     caixaLeitura.atualizar(texto);
   }
 }
@@ -166,7 +167,8 @@ tabela({
     notas: [
       "Os grupos detalhados do topo são disjuntos no cálculo. Os agregados 100 e 110 não são somados novamente.",
       notaUnidade,
-      semConjuntas ? "A quantidade de declarações conjuntas não é divulgada neste ano; o campo fica ausente, e não zerado." : null
+      semConjuntas ? "A quantidade de declarações conjuntas não é divulgada neste ano; o campo fica ausente, e não zerado." : null,
+      ano === 2023 ? nota2023 : null
     ],
     observacoes: doAno.map((d) => fraseContagem(d, nome, contar)),
     fonte: fonteReceita
