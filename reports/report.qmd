@@ -206,11 +206,11 @@ renda e a renda média é de `r rotulo_dinheiro_ptbr()(s_9(110, "renda_media_rea
 IRPF e de `r s_pct(s_9(110, "aliq_total"))` quando se atribui ao sócio o IRPJ e
 a CSLL pagos pela empresa. É a carga de um assalariado com salário de cerca de
 `r fmt_brl(round(s_salario, -2))` por mês; um assalariado com a mesma renda
-pagaria `r s_pct(s_9(110, "aliq_assalariado"))`. A carga fica entre 6% e 8% em
+pagaria `r s_pct(s_9(110, "aliq_assalariado"))`. A carga fica entre 7% e 8% em
 toda a escala de renda dos sócios, o que ilustra a tese de @gobetti2024: a lei
 trata o porte da empresa como se fosse a capacidade contributiva do sócio.
 
-![Carga sobre a renda dos grupos da ordenação pelo Simples, comparada ao assalariado e ao grupo da RB4 de mesma renda, Brasil, último ano da série](figuras/f11-simples-carga.svg){#fig-simples-carga fig-alt="Quatro linhas de carga sobre a renda em função da renda média do grupo, em escala logarítmica de cerca de R$ 100 mil a R$ 2 milhões. A carga do assalariado com a mesma renda sobe de cerca de 12% para 25%. A dos grupos da RB4 de mesma renda, com IRPJ e CSLL, fica entre 7% e 12%. A dos sócios do Simples com IRPJ e CSLL fica quase plana, perto de 7%, e a só de IRPF cai de cerca de 3% para menos de 1%." width="100%"}
+![Carga sobre a renda dos grupos da ordenação pelo Simples, comparada ao assalariado e ao grupo da RB4 de mesma renda, Brasil, último ano da série](figuras/f11-simples-carga.svg){#fig-simples-carga fig-alt="Quatro linhas de carga sobre a renda em função da renda média do grupo, em escala logarítmica de cerca de R$ 100 mil a R$ 2 milhões. A carga do assalariado com a mesma renda sobe de cerca de 13% para 27%. A dos grupos da RB4 de mesma renda, com IRPJ e CSLL, fica entre 8% e 14%. A dos sócios do Simples com IRPJ e CSLL fica quase plana, entre 7% e 8%, e a só de IRPF cai de cerca de 4% para 1,5%." width="100%"}
 
 ```{r}
 #| results: asis
