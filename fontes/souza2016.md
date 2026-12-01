@@ -61,6 +61,33 @@ p. 189). Os rendimentos exclusivos estão líquidos do imposto.
 
 O 0,01% mais rico aparece só em figuras (p. 221–222).
 
+## Teses e conclusões
+
+- **Não há tendência secular.** Em quase um século, a participação do 1% mais
+  rico ficou entre 20% e 25% na maior parte dos anos; não aparece a curva em U
+  invertido de Kuznets (p. 220, 266).
+- **As oscilações seguem os ciclos políticos.** A concentração sobe no Estado
+  Novo, depois de 1964 e nos anos 1980, e cai no pós-guerra; as mudanças
+  acompanham rupturas institucionais mais do que transformações econômicas
+  (p. 224, 226). Nem a Constituição de 1988 marcou inflexão no topo (p. 227).
+- **Desde 2006, estabilidade do topo.** Entre 2006 e 2013 não há tendência
+  clara, com no máximo leve aumento; os dados do IRPF não mostram redução da
+  desigualdade desde meados dos anos 2000 (p. 215, 307, 329).
+- **O Gini caiu menos do que a PNAD indicava.** Corrigido pelos dados
+  tributários, o Gini recua mais devagar e para de cair em meados dos anos
+  2000 (p. 215, 240). As melhoras recentes vieram da base e do meio, não da
+  parcela dos mais ricos (p. 216).
+- **A composição do topo mudou.** No 1% mais rico, os rendimentos isentos
+  passaram de cerca de 40% para 50% da renda entre 2006 e 2013 e se tornaram a
+  principal fonte; o autor deixa em aberto se isso reflete retornos
+  empresariais ou trabalho convertido em capital (p. 307–309).
+- **A isenção de dividendos reduziu o alcance do IRPF.** Em 2013, a alíquota
+  efetiva sobre a renda total era pouco menos de 7% no 1% e cerca de 3% no 0,1%
+  e no 0,01%, e caiu de 1 a 1,5 ponto entre 2007 e 2013 pelo peso crescente dos
+  isentos (p. 317–318).
+- **Unidade de análise.** Contar famílias em vez de indivíduos reduz a parcela
+  do 1% em 2 a 3 pontos, sem mudar as conclusões (p. 261–263).
+
 ## O que conferir contra o irpf-centis
 
 - **Denominador e grupo.** Os mesmos cuidados da ficha de

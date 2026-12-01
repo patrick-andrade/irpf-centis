@@ -64,6 +64,26 @@ Páginas do PDF, iguais às impressas.
 
 Os valores do Gráfico 1 não estão no texto, só no gráfico.
 
+## Teses e conclusões
+
+- **A progressividade continua baixa ou nula no topo mesmo somando o IRPJ e a
+  CSLL.** Com toda a carga das empresas atribuída ao sócio, a taxa deixa de
+  crescer no topo e não passa de 14% (p. 1, 6).
+- **A causa é o lucro pouco tributado na empresa e isento na pessoa física.**
+  No Simples e no Lucro Presumido, a alíquota efetiva sobre o lucro é de 3,3% e
+  10,6%, e esses regimes respondem por cerca de 70% dos dividendos recebidos
+  pelas famílias (p. 1, 4–5).
+- **A lei confunde o porte da empresa com a capacidade contributiva do
+  sócio.** Os sócios de empresas do Simples no milésimo superior pagam 7,4% com
+  o imposto da empresa incluído, menos do que um assalariado de renda média
+  (p. 6–7).
+- **Parte do imposto das empresas recai sobre trabalhadores e preços**, o que
+  torna a tributação do topo ainda mais regressiva do que os números indicam
+  (p. 1, 4).
+- **Recomendação:** tributar dividendos de forma progressiva e aproximar a base
+  dos regimes simplificados do lucro real; o imposto mínimo sobre altas rendas
+  seria um paliativo temporário (p. 7–8).
+
 ## O que conferir contra o irpf-centis
 
 - **Estratos.** O 0,01% da Tabela 1 é dos adultos, cerca de 0,04% das

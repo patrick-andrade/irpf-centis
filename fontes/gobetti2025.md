@@ -41,6 +41,25 @@ Páginas do PDF, iguais às impressas.
 | Sócios do Simples com dividendos acima de R$ 234 mil por ano | 230.500 | p. 44 |
 | IRPJ/CSLL efetivo no Lucro Real, média de 2016 a 2021: não financeiras / financeiras | 24,3% / 36,9% | p. 19 |
 
+## Teses e conclusões
+
+- **Equidade e eficiência andam juntas no caso brasileiro:** corrigir as
+  distorções do imposto de renda melhora as duas (p. 46).
+- **Os regimes simplificados quase anulam a tributação do lucro.** No Simples e
+  no Presumido, com dividendos isentos, há quase dupla não tributação; a
+  presunção média do Presumido é de 15,8% do faturamento, contra margem efetiva
+  de 30,4% (p. 16, 18).
+- **O diagnóstico de 2016 continua válido:** a alíquota efetiva deixa de crescer
+  no topo pela predominância de rendimentos isentos, e somar o IRPJ e a CSLL não
+  muda esse quadro (p. 29).
+- **Os lucros ganharam peso na renda nacional.** O excedente operacional das
+  empresas não financeiras passou de 20% para 27% do PIB entre 2018–2019 e
+  2021–2022, e os dividendos recebidos pelas famílias, de 5,6% para 8,5% do PIB
+  entre 2015 e 2022 (p. 32, 38).
+- **Recomendação:** carga máxima de 35% a 42% sobre capital e trabalho, com
+  tributação de dividendos integrada ao imposto da empresa e sem isenção para
+  Simples ou Presumido (p. 46–48).
+
 ## O que conferir contra o irpf-centis
 
 - **Variante com IRPJ/CSLL.** A Tabela 15 dá o peso de cada regime nos

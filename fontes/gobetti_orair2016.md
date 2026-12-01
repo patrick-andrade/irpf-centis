@@ -77,6 +77,21 @@ Tabela 4 dá 72,0%. O título da Tabela 6 em inglês diz "2003", quando o ano é
 2013. A nota 30 em inglês atribui a Medeiros, Souza e Castro uma participação
 do "0,01%" que, no original, é do 0,1%.
 
+## Teses e conclusões
+
+- **A isenção de dividendos é a principal razão da baixa progressividade**, um
+  privilégio atípico entre países desenvolvidos (resumo, p. 1).
+- **A baixa progressividade foi escolha de política**, inspirada nas
+  recomendações dos anos 1980 e 1990 de deixar a redistribuição para o gasto
+  público (p. 2, 16–17).
+- **Os benefícios ao capital de 1995 não aumentaram o investimento** e
+  consolidaram a subtributação do lucro (p. 6).
+- **A alíquota efetiva cai no topo**, e o IRPF viola a equidade horizontal e a
+  vertical (p. 9–10).
+- **A progressividade do IRPF vem do trabalho.** No décimo superior, o índice
+  de Kakwani caiu de 0,273 em 2007 para 0,238 em 2013, e a contribuição da
+  renda do capital é quase nula (p. 13–14).
+
 ## O que conferir contra o irpf-centis
 
 - **Ano.** A série do irpf-centis começa em 2017. Os números de 2013 servem de

@@ -125,6 +125,16 @@ exclui doações e heranças, como a RB4, e é o conceito da literatura mais
 próximo do estudo; em 2015, o 1% mais rico dos adultos tinha 23,6% dela.
 [Ficha de leitura](morgan2017.md)
 
+### Gobetti (2024a), Observatório FGV/Ibre {#gobetti_ibre2024}
+
+`r ref("gobetti_ibre2024")`
+
+O estudo mais próximo do irpf-centis: mesma RB4, mesmas tabelas. Entre 2017 e
+2022, o 1% mais rico dos adultos passou de 20,4% para 23,7% da renda nacional
+disponível, e lucros e dividendos explicam cerca de metade do crescimento da
+renda do topo, seguidos pela renda rural isenta.
+[Ficha de leitura](gobetti_ibre2024.md)
+
 ### World Inequality Database {#wid_brasil2026}
 
 `r ref("wid_brasil2026")`

@@ -51,6 +51,27 @@ heranças ficam de fora; pela definição, ficam dentro.
 
 A série ano a ano está só no Gráfico 1 (p. 18). O artigo não calcula o Gini.
 
+## Teses e conclusões
+
+- **A desigualdade é maior do que as pesquisas domiciliares mostram.** Com os
+  dados do IRPF, o 1% mais rico tem quase o dobro da participação medida na
+  PNAD, e a distância cresce quanto mais alto o estrato (p. 8, 24–25).
+- **Os mais ricos resistiram à queda da desigualdade.** De 2006 a 2012, a
+  participação do topo ficou estável ou subiu levemente, enquanto a PNAD
+  mostrava queda; a redução medida pelas pesquisas pode ter sido muito menor do
+  que se pensava (p. 8, 19, 28).
+- **O resultado não depende do denominador.** Nível e trajetória se mantêm com
+  outras escolhas de população e de renda total (p. 21–22).
+- **Há grande desigualdade dentro do topo.** A renda se concentra sobretudo
+  entre os mais ricos dos ricos: o 0,1% fica com 43% do que vai para o 1%
+  (p. 22, 26).
+- **As estimativas são um piso.** A interpolação de Pareto subestima o topo
+  extremo, e a renda retida nas empresas não aparece na declaração (p. 11–12,
+  28).
+
+Os autores não afirmam que a desigualdade aumentou: a leitura que defendem é a
+de estabilidade do topo (p. 18, 27).
+
 ## O que conferir contra o irpf-centis
 
 - **Denominador.** O artigo divide pela renda das contas nacionais, que inclui

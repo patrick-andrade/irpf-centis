@@ -49,6 +49,25 @@ primeiros centésimos (nota 4, p. 9).
 
 O texto não informa o Gini.
 
+## Teses e conclusões
+
+- **O IRPF de 2023 foi progressivo até o centésimo 93 e regressivo para os 7%
+  mais ricos**; o 1% do topo paga alíquota próxima à do centésimo 64 (p. 9).
+- **O topo vive de renda isenta ou exclusiva:** a parcela tributável cai de
+  94,6% da renda no centésimo 14 para 15,1% no centésimo 100, que concentra
+  46,9% de toda a renda isenta do país (p. 7–8).
+- **As deduções favorecem o topo.** A previdência privada se concentra nos dez
+  centésimos superiores (77,5%), e o livro-caixa, sinal possível de trabalho
+  autônomo com benefício fiscal, subiu de 4,9% para 6,6% das deduções entre
+  2017 e 2023 (p. 11–12).
+- **A riqueza é mais concentrada que a renda:** os dez centésimos superiores de
+  renda têm 64,2% dos bens líquidos declarados (p. 12).
+- **O IRPF amplia a desigualdade de gênero**, porque a renda das mulheres é mais
+  concentrada em rendimentos tributáveis (p. 18).
+- **2023 é atípico.** Os rendimentos de aplicações e "outros" exclusivos daquele
+  ano foram tratados como valores extraordinários, sem fluxo recorrente, e
+  substituídos pelos de 2022 corrigidos (p. 5–6).
+
 ## O que conferir contra o irpf-centis
 
 - **2023 tratado de modo diferente.** O relatório corrige os exclusivos de 2023

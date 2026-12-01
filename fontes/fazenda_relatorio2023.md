@@ -47,6 +47,20 @@ entram no denominador e o imposto exclusivo não entra no numerador.
 | Composição da renda do 0,01%: tributável / exclusiva / isenta | 6,0% / 25,4% / 68,7% | p. 6 |
 | Patrimônio: 10 centis superiores / centil 100 | 58,6% / 32,2% | p. 9 |
 
+## Teses e conclusões
+
+- **Os registros fiscais mostram mais concentração que a pesquisa domiciliar**,
+  porque a PNAD capta sobretudo o trabalho e a declaração capta toda a renda
+  (p. 4–5).
+- **O IRPF é progressivo até o centil 93 e regressivo nos 6% mais ricos**; o
+  0,01% paga alíquota próxima à do centil 44 (p. 6–7).
+- **As deduções pesam mais no topo:** no centil 100, livro-caixa e previdência
+  privada somam mais da metade das deduções (p. 8).
+- **O IRPF amplia a desigualdade de gênero**, e a revisão das isenções seria o
+  caminho para corrigir a distorção (p. 13–15).
+- **A desigualdade regional é menor entre declarantes do que na população**
+  (p. 11).
+
 ## O que conferir contra o irpf-centis
 
 - **É a fórmula oficial mais próxima de imposto devido ÷ RB4.** Só o imposto do

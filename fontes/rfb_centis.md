@@ -74,5 +74,17 @@ Os totais de declarações e de RB4 coincidem com os dos
   o dado publicado.
 - **Versão dos arquivos.** Estudos que leram as planilhas antes de uma revisão
   podem ter números um pouco diferentes para o mesmo ano.
+- **2018 tem um erro na própria fonte.** O último grupo da planilha de 2018
+  (3.181 declarações) traz R$ 759 bi de rendimentos de pessoa jurídica, R$ 948
+  bi de RB4 e R$ 209,6 bi de imposto devido, com limite superior de
+  R$ 320.000.008.402,81. Os [Grandes Números](rfb_grandes_numeros.md) do mesmo
+  ano não contêm esses valores: lá, o total de rendimentos tributáveis é
+  R$ 1.837,89 bi e o imposto devido, R$ 180,93 bi (Tabela 1), contra
+  R$ 2.602,69 bi e R$ 391,90 bi somando os centis. O padrão é de uma ou poucas
+  declarações com valor de preenchimento absurdo que o filtro não removeu.
+- **Universo de 2017 a 2019.** Nesses anos, as planilhas por centis têm de 1,4 a
+  2,7 milhões de declarações a mais que os Grandes Números (em 2022 e 2024 os
+  dois coincidem). A causa provável são extrações em datas diferentes; a
+  Receita não a documenta.
 
 [Voltar a Fontes e literatura](index.qmd)

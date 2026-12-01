@@ -98,6 +98,8 @@ rotulos_fonte <- c(
   cetad_nota134_2025 = "Nota Cetad 134/2025",
   rfb_grandes_numeros = "RFB, Grandes Números",
   rfb_centis = "RFB, centis",
+  gobetti2024 = "Gobetti (2024b), Carta 65",
+  gobetti_ibre2024 = "Gobetti (2024a), FGV/Ibre",
   wid_brasil2026 = "WID (2026)"
 )
 
@@ -116,7 +118,7 @@ referencia_markdown <- function(chave, referencias = read_schema("references")) 
 # gini_grouped, effective_rate); os demais só existem na literatura e ganham
 # rótulo aqui. A ordem dos temas é a da página.
 temas_confronto <- c(
-  "^effective_rate" = "Taxa efetiva e progressividade",
+  "^(effective_rate|kakwani|gini_after_tax)" = "Taxa efetiva e progressividade",
   "^(top_|bottom_|gini)" = "Concentração no topo",
   "." = "Totais e contagens"
 )
@@ -125,6 +127,8 @@ rotulos_extras <- c(
   effective_rate_peak = "Alíquota efetiva máxima",
   effective_rate_with_corporate = "Alíquota efetiva com IRPJ/CSLL",
   effective_rate_all_taxes = "Alíquota efetiva de todos os tributos",
+  kakwani = "Índice de Kakwani",
+  gini_after_tax = "Gini depois do IRPF",
   filers = "Declarantes",
   total_income = "Renda RB4 total"
 )

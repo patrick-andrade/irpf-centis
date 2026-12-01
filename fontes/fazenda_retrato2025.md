@@ -63,6 +63,23 @@ Páginas do comunicado; as do estudo são do PDF.
 | Taxa de todos os tributos, renda acima de US$ 1 milhão (cerca do 0,01%) | 20,6% | comunicado p. 1–2 |
 | Só IRPF e retenção na fonte, sobre a renda econômica: do grupo P99–P99,1 ao 0,001% do topo | de 8,6% para 1,6% | estudo p. 28 |
 
+## Teses e conclusões
+
+Páginas do estudo completo (PDF).
+
+- **A desigualdade oficial está subestimada por não incluir os lucros retidos
+  nas empresas.** Ao passar da renda fiscal para a renda econômica, o 1% mais
+  rico vai de 21,7% para 26,9% da renda (p. 26, 32–33).
+- **O sistema tributário como um todo é regressivo:** a maioria paga de 45% a
+  50% da renda em tributos, e as rendas acima de US$ 1 milhão, 20,6% (p. 2, 36).
+- **O imposto de renda da pessoa física é progressivo até o 1% mais rico e
+  regressivo dentro dele**, porque dividendos e lucros retidos não pagam IRPF
+  (p. 5, 28).
+- **O imposto das empresas compensa só em parte:** somado ao IRPF, a taxa fica
+  praticamente plana no 0,01% do topo, perto de 13% a 14% (p. 5–6, 28–29). A
+  maioria das empresas lucrativas paga menos de 5% do lucro, por causa do
+  Simples, do Lucro Presumido e dos benefícios do Lucro Real (p. 5, 18–22).
+
 ## O que conferir contra o irpf-centis
 
 - **Nada aqui é comparável em nível.** Ano (2019), unidade (adultos com divisão

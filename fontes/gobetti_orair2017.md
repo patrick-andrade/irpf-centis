@@ -59,6 +59,22 @@ Páginas impressas; no PDF, subtraia 266.
 O texto diz que "82 per cent" dos declarantes acima de R$ 1,3 milhão recebem
 lucros e dividendos (p. 275); a Tabela 4 (p. 277) dá 72%.
 
+## Teses e conclusões
+
+As teses são as do [working paper](gobetti_orair2016.md), com números revistos:
+
+- **A causa principal das distorções é a isenção integral dos dividendos**,
+  atípica entre países desenvolvidos (resumo, p. 267).
+- **A alíquota efetiva cai no topo, um paradoxo criado pela lei:** sobe até
+  perto do 1% mais rico e cai dentro dele (p. 276, 279–280).
+- **O efeito redistributivo do IRPF é pequeno:** o imposto reduz o Gini em 2,3%
+  (p. 279).
+- **A estrutura do IRPF favorece a concentração** e foi usada para garantir
+  benefícios aos donos do capital (p. 283).
+- **Tributar dividendos na tabela progressiva** acrescentaria R$ 66,4 bi à
+  arrecadação de 2013 e reduziria o Gini em 3,4%, alcançando 1,3 milhão de
+  contribuintes (p. 281–282).
+
 ## O que conferir contra o irpf-centis
 
 - **Ano e grupo.** 2013 fica antes da série do irpf-centis, e o "1%" do artigo

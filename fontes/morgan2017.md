@@ -56,6 +56,26 @@ Tabela 3, na p. 50 do PDF, sem número impresso.
 Na renda nacional, o 1% vai de 26,2% em 2001 a 28,3% em 2015 (resumo, p. 1). O
 Gini aparece só em gráfico (Figura 13).
 
+## Teses e conclusões
+
+- **A desigualdade oficial estava subestimada e caiu pouco.** Combinando
+  pesquisa, declarações e contas nacionais, os níveis sobem muito e a queda de
+  2001 a 2015 quase desaparece (p. 1, 5).
+- **O topo se consolidou enquanto o restante se comprimiu.** A desigualdade
+  entre os 90% de baixo caiu, mas o 1% e o 10% ganharam participação; o 1%
+  capturou 40% do crescimento do período (p. 1, 19, 24).
+- **O meio foi espremido.** Os 40% do meio perderam participação (de 33,1% para
+  30,6%) e foram o único grupo a crescer abaixo da média (p. 1, 19, 23).
+- **A renda do capital anulou a queda da desigualdade do trabalho.** A
+  desigualdade salarial caiu de fato, mas a distribuição da renda do capital
+  limitou a queda da desigualdade total (p. 21–22, 32).
+- **Parte do salário do topo pode ter virado dividendo.** A diferença entre a
+  tributação do trabalho e a isenção de dividendos incentiva a troca de forma de
+  remuneração, o que ajuda a explicar um topo estável com desigualdade
+  salarial em queda (p. 9, 30).
+- **Recessão e topo extremo.** Na recessão de 2013 a 2015, a renda acima do
+  0,1% continuou crescendo enquanto os 90% de baixo perderam cerca de 8% (p. 24).
+
 ## O que conferir contra o irpf-centis
 
 - **É o conceito mais próximo da RB4.** Tributáveis, exclusivos e isentos, sem

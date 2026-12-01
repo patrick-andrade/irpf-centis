@@ -52,8 +52,25 @@ Com Pareto constante, o método usado por
 subida de b(p) (p. 25). O Brasil não está entre os testes do artigo;
 [Morgan](morgan2017.md) aplica o método aos dados brasileiros.
 
+## Teses e conclusões
+
+- **O coeficiente de Pareto não é constante.** A curva b(p) costuma ter forma
+  de U e sobe no topo: a renda é mais concentrada no topo extremo do que o
+  modelo de Pareto simples supõe (p. 1–2, 9).
+- **b(p) é um indicador de desigualdade no topo.** Quanto maior b, mais grossa
+  a cauda; sob Pareto, a participação de um topo de tamanho q é q^(1/b), o que
+  permite comparar países e anos (p. 5).
+- **Tabulações exaustivas valem mais que amostras grandes.** Mesmo com um milhão
+  de observações, uma amostra erra mais no 0,1% do que uma tabulação com
+  poucas faixas (p. 3, 30).
+- **Poucas faixas bem escolhidas bastam.** Seis faixas, concentradas no topo,
+  levam o erro máximo nas participações a menos de 0,1% (p. 29–30).
+
 ## O que conferir contra o irpf-centis
 
+- **Forma do topo.** Com os limites e as médias dos grupos, b(p) sai direto das
+  tabelas da Receita, sem interpolação: média da renda acima do corte dividida
+  pelo corte.
 - **Participações do topo.** As tabelas da Receita têm 118 grupos por ano, e os
   cortes de 1%, 0,1% e 0,01% das declarações são limites dos próprios grupos.
   Nesses cortes, as participações não dependem de interpolação.

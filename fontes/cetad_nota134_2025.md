@@ -47,6 +47,19 @@ fonte, sobre a renda bruta da simulação, para os afetados pelo imposto mínimo
 | Renúncia da redução até R$ 5 mil (2026 / 2027 / 2028) | R$ 28,04 / 30,08 / 32,20 bi | Folhas 3–4 |
 | Arrecadação do imposto mínimo (2026 / 2027 / 2028) | R$ 23,76 / 27,22 / 27,54 bi | Folhas 3–4 |
 
+## Teses e hipóteses
+
+- **A tributação de dividendos muda o comportamento.** A nota supõe queda de 24%
+  nos dividendos distribuídos pelo Lucro Real e Presumido e de 38% pelo
+  Simples, com base em estudos da França e dos Estados Unidos (Folhas 5–6).
+- **Parte dos dividendos vai para holdings.** Como os dividendos entre empresas
+  não são tributados, a arrecadação potencial cai de 11,6% a 20% entre 2026 e
+  2028 (Folha 8).
+- **Entre os afetados, a carga atual é quase plana**, perto de 2% a 3% da renda
+  bruta, de R$ 1,2 milhão a R$ 750 milhões por ano (Folha 8, Tabela II).
+- **O resultado fiscal depende de variáveis futuras e incertas**, e as
+  estimativas seguem o princípio da prudência (Folhas 12–13).
+
 ## O que conferir contra o irpf-centis
 
 - **Não há equivalente direto.** Os números se referem a quem a lei alcança,
