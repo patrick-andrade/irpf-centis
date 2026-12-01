@@ -35,11 +35,13 @@ export function descricaoFaixas(anos) {
   return faixas.length === 1 ? `A faixa sombreada marca ${faixas[0]}` : `As faixas sombreadas marcam ${faixas.join(" e ")}`;
 }
 
-// Por que 2023 fica sombreado. Vale para qualquer geografia e indicador.
+// Por que 2023 fica sombreado. A faixa vale para qualquer geografia e
+// indicador; a trajetória do topo citada no fim é a da RB4 nacional.
 export const nota2023 = "O ano-calendário 2023 fica sombreado por ser atípico: a Lei 14.754/2023 " +
   "permitiu atualizar bens no exterior a valor de mercado e tributou os rendimentos acumulados dos " +
   "fundos fechados, e esses ganhos de vários anos entraram nas declarações de 2023 como rendimentos " +
-  "de tributação exclusiva. O topo da distribuição sobe nesse ano e volta em 2024.";
+  "de tributação exclusiva. Na RB4 nacional, a participação do topo sobe nesse ano e volta em 2024; " +
+  "em outros conceitos de renda e geografias, o efeito pode ser outro.";
 
 // A comparação que toca 2023 (ou 2018) leva a ressalva junto.
 export function variacao(atual, anterior, formatar, unidade, ano) {
