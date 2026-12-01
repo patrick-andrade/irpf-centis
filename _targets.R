@@ -121,6 +121,15 @@ list(
     },
     format = "file"
   ),
+  # Composição da renda por grupo, para os achados da página inicial.
+  tar_target(
+    site_achados,
+    {
+      quality_gate
+      write_site_achados(income_components)
+    },
+    format = "file"
+  ),
   # Dados das figuras dos relatórios que não estão nos JSON do site.
   tar_target(
     report_figure_data,
