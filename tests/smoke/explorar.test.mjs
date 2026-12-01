@@ -319,8 +319,8 @@ test("Visão geral: caixas, cartões de pergunta e links para as páginas", asyn
   await pagina.waitForSelector(".caixa-valor-numero");
   assert.equal((await pagina.$$(".caixa-valor")).length, 4);
   const links = await pagina.$$eval(".cartao-pergunta a", (as) => as.map((a) => a.getAttribute("href")));
-  assert.equal(links.length, 5);
-  assert.ok(links.every((h) => /^(topos|evolucao|rendimentos|estados|bens)\.html/.test(h)), links.join(" "));
+  assert.equal(links.length, 6);
+  assert.ok(links.every((h) => /^(topos|evolucao|rendimentos|simples|estados|bens)\.html/.test(h)), links.join(" "));
   assert.deepEqual(await axe(pagina), []);
   assert.deepEqual(problemas, []);
   await pagina.close();
@@ -340,6 +340,38 @@ test("Dados: os cinco CSV completos existem e têm cabeçalho", async () => {
     assert.match(r.primeira, /^"?[a-z_]+"?,/, r.href);
   }
   await pagina.close();
+});
+
+// Página inicial: os seis achados desenham, cada um com o número de impacto,
+// um gráfico com nome acessível e o link para a página Explorar; em 375 px a
+// página não rola na horizontal.
+test("Início: seis achados com número, gráfico e link, nas duas larguras", async () => {
+  for (const largura of [1280, 375]) {
+    const { pagina, problemas } = await abrir("index.html", { largura });
+    await pagina.waitForFunction(() => document.querySelectorAll(".achado .achado-grafico svg[role=img]").length === 6, { timeout: 15000 });
+    const r = await pagina.evaluate(() => ({
+      achados: [...document.querySelectorAll(".achado")].map((a) => ({
+        id: a.id,
+        numero: a.querySelector(".achado-numero")?.textContent.trim(),
+        rotulo: a.querySelector(".achado-grafico svg")?.getAttribute("aria-label") ?? "",
+        link: a.querySelector(".achado-explorar a")?.getAttribute("href")
+      })),
+      largura: document.documentElement.scrollWidth,
+      janela: window.innerWidth
+    }));
+    assert.deepEqual(r.achados.map((a) => a.id),
+      ["achado-concentracao", "achado-aliquota", "achado-isencao", "achado-tempo", "achado-simples", "achado-patrimonio"]);
+    for (const a of r.achados) {
+      assert.match(a.numero ?? "", /^\d+(,\d)?%$/, `${a.id}: número "${a.numero}"`);
+      assert.ok(a.rotulo.length > 40 && !a.rotulo.includes("NaN"), `${a.id}: ${a.rotulo}`);
+      assert.match(a.link ?? "", /\/explorar\/[a-z]+\.html$/, a.id);
+    }
+    assert.ok(r.largura <= r.janela, `${largura}: página com ${r.largura} px`);
+    assert.deepEqual(await errosOjs(pagina), []);
+    if (largura === 1280) assert.deepEqual(await axe(pagina), []);
+    assert.deepEqual(problemas, []);
+    await pagina.close();
+  }
 });
 
 // Página de fontes: tabelas do confronto com a coluna do nosso valor, uma

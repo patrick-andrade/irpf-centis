@@ -100,7 +100,7 @@ participacao_grupo_fixo <- function(bins, ranking = "RB4", geo = "BR", fracao = 
   }))
 }
 
-executive_findings <- function(metrics) {
+executive_findings <- function(metrics, effective_tax = NULL) {
   national <- metrics |>
     dplyr::filter(.data$geo_code == "BR", .data$ranking_id == "RB4") |>
     dplyr::arrange(.data$year)
@@ -116,11 +116,44 @@ executive_findings <- function(metrics) {
     if (identical(de, para)) return(paste("manteve-se em", de))
     paste(if (b > a) "aumentou" else "diminuiu", "de", de, "para", para)
   }
+  # A ordem segue a dos achados da página inicial: concentração, imposto,
+  # desigualdade no conjunto e estados.
   c(
     sprintf("A participação do top 1%% %s entre %d e %d.", trajetoria(first$top_1_share, last$top_1_share, fmt_share), first$year, last$year),
-    sprintf("O Gini agrupado da RB4 %s no período.", trajetoria(first$gini_grouped, last$gini_grouped, fmt_index)),
-    sprintf("A medida de polarização de Wolfson %s.", trajetoria(first$wolfson_grouped, last$wolfson_grouped, fmt_index)),
     sprintf("Em %d, o top 0,1%% concentrou %s da RB4 declarada.", last$year, fmt_share(last$top_0_1_share)),
+    executive_tax_findings(effective_tax, trajetoria),
+    sprintf("O Gini agrupado da RB4 %s no período.", trajetoria(first$gini_grouped, last$gini_grouped, fmt_index)),
     "As diferenças estaduais são relativas às distribuições internas de cada UF; os limites monetários de um mesmo centil variam entre estados."
+  )
+}
+
+# Alíquota efetiva pelo método da Fazenda, Brasil, RB4: o pico e o 0,01% do
+# topo no último ano, e a variação do 0,01% e do centil 50 desde o primeiro.
+# Como na página inicial e no relatório da SPE de 2025, os dez primeiros centis
+# ficam fora da busca do pico. 2018 não serve de ponto de partida: o grupo do
+# 0,01% daquele ano destoa da série.
+executive_tax_findings <- function(effective_tax, trajetoria) {
+  if (is.null(effective_tax) || nrow(effective_tax) == 0L) return(character())
+  br <- effective_tax |>
+    dplyr::filter(.data$geo_code == "BR", .data$ranking_id == "RB4", is.finite(.data$effective_rate))
+  anos <- sort(unique(br$year))
+  if (length(anos) < 2L) return(character())
+  ultimo <- max(anos)
+  primeiro <- min(setdiff(anos, 2018L))
+  taxa <- function(ano, bin) br$effective_rate[br$year == ano & br$bin_code == bin]
+  do_ano <- br[br$year == ultimo & br$bin_code > 10L, ]
+  pico <- do_ano[which.max(do_ano$effective_rate), ]
+  onde <- if (pico$bin_code <= 99L) paste("no centil", pico$bin_code) else "dentro do 1% do topo"
+  c(
+    sprintf(
+      "Em %d, a alíquota efetiva do imposto de renda chegou a %s %s e caiu a %s no 0,01%% de maior renda, cuja renda é sobretudo isenta.",
+      ultimo, fmt_share(pico$effective_rate), onde, fmt_share(taxa(ultimo, 120L))
+    ),
+    sprintf(
+      "Entre %d e %d, a alíquota efetiva do 0,01%% de maior renda %s; a do centil 50 %s.",
+      primeiro, ultimo,
+      trajetoria(taxa(primeiro, 120L), taxa(ultimo, 120L), fmt_share),
+      trajetoria(taxa(primeiro, 50L), taxa(ultimo, 50L), fmt_share)
+    )
   )
 }

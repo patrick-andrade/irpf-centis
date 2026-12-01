@@ -6,6 +6,19 @@ O formato segue *Keep a Changelog* e as versões públicas usarão versionamento
 
 ## [Não publicado]
 
+### Página inicial com seis achados
+
+- **Quatro achados novos na página inicial**, cada um com número de impacto, gráfico anotado e link para a página Explorar:
+  - a concentração: o 1% do topo declara 25% da renda e a metade de baixo, 14%;
+  - a alíquota do 0,01% de 2017 a 2024, que cai enquanto a do centil 50 sobe;
+  - a carga do sócio do Simples comparada à do assalariado com a mesma renda;
+  - os bens e direitos do 1% de maior renda.
+
+  Os dois achados que já existiam, a curva da alíquota e a renda isenta, continuam na página.
+- **"Como sabemos"** substitui os blocos de leitura, termos e fontes do fim da página. A seção reúne universo, método, confronto com a literatura e citação.
+- **Sumário executivo** com os mesmos achados da página inicial: entram a alíquota do pico e do topo e a variação desde 2017, e sai o índice de Wolfson. O `_freeze` do sumário foi regerado. A tabela de grupos de rendimento ainda mostrava a tributação exclusiva anterior à correção do parser, R$ 597,4 bi em 2024, e agora mostra R$ 633,3 bi.
+- **Explorar, visão geral:** novo cartão de pergunta para a página Sócios do Simples.
+
 ### Sócios do Simples
 
 - **Página Explorar "Sócios do Simples"** (`explorar/simples.html`): parcela dos rendimentos de sócio ou titular do Simples na renda por posição na distribuição (ano escolhido e 2017, Brasil e UFs), declarações que recebem e concentração pela ordenação RB9, carga sobre a renda comparada ao assalariado e ao grupo da RB4 de mesma renda, composição da renda dos centis 90 a 99 e comparação entre UFs.
