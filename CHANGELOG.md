@@ -6,6 +6,12 @@ O formato segue *Keep a Changelog* e as versões públicas usarão versionamento
 
 ## [Não publicado]
 
+### Fontes e literatura
+
+- **Página `fontes/`** com bibliografia anotada por tema (dados oficiais, concentração no topo, taxa efetiva e progressividade, métodos para dados agrupados) e uma ficha de leitura por publicação: definição de renda e de imposto, dados e ano, fórmulas e números com a página.
+- **Confronto com a literatura:** valores publicados pela Receita, pela Fazenda, por Gobetti e Orair, Medeiros, Souza e Castro, Souza, Morgan e o WID, lidos de `config/schema/literature-benchmarks.csv`, ao lado da coluna com o valor do estudo.
+- **Bibliografia ampliada** no `references.bib` e no `references.csv`, com as mesmas chaves. O glossário aponta para a nova página.
+
 ### Camada visual em Quarto + OJS
 
 A decisão e as medições estão na [ADR 0002](docs/decisions/0002-camada-visual-quarto-ojs.md).

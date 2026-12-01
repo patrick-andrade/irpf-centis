@@ -206,7 +206,7 @@ test("Relatórios: figuras SVG do módulo JS carregam, com texto alternativo", a
 test("Páginas de texto: sem rolagem horizontal em 375 px; tabelas rolam na própria região", async () => {
   const caminhos = [
     "reports/report.html", "reports/executive-summary.html", "reports/technical-appendix.html",
-    "docs/methodology.html", "docs/limitations.html", "docs/data-dictionary.html"
+    "docs/methodology.html", "docs/limitations.html", "docs/data-dictionary.html", "fontes/index.html"
   ];
   for (const caminho of caminhos) {
     const { pagina } = await abrir(caminho, { largura: 375 });
@@ -331,12 +331,33 @@ test("Dados: os quatro CSV completos existem e têm cabeçalho", async () => {
   await pagina.close();
 });
 
+// Página de fontes: tabelas do confronto com a coluna do nosso valor, uma
+// ficha por fonte citada, sem violação grave de acessibilidade.
+test("Fontes: confronto com a literatura, fichas e acessibilidade", async () => {
+  const { pagina, problemas } = await abrir("fontes/index.html");
+  await pagina.waitForNetworkIdle({ idleTime: 300 }).catch(() => {});
+  const r = await pagina.evaluate(() => ({
+    cabecalhos: [...document.querySelectorAll("main table thead")].map((t) => t.textContent),
+    fichas: [...document.querySelectorAll("#confronto ol a[href]")].map((a) => a.href)
+  }));
+  assert.ok(r.cabecalhos.length >= 2, "esperava ao menos duas tabelas de confronto");
+  assert.ok(r.cabecalhos.every((c) => c.includes("Nosso valor")), r.cabecalhos.join(" | "));
+  // Cada linha do confronto aponta, na lista abaixo da tabela, para a ficha da
+  // fonte, dentro de fontes/.
+  const fora = r.fichas.filter((h) => !/\/fontes\/[a-z0-9_]+\.html$/.test(h));
+  assert.ok(r.fichas.length > 0 && fora.length === 0, fora.join(" "));
+  assert.deepEqual(await axe(pagina), []);
+  assert.deepEqual(problemas, []);
+  await pagina.close();
+});
+
 // Todos os links internos das páginas do site resolvem, e as âncoras do
 // glossário para onde apontam os "?" existem.
 test("Links internos resolvem, inclusive as âncoras do glossário", async () => {
   const origens = [
     "index.html", "glossario.html", "explorar/index.html", "explorar/evolucao.html", "explorar/topos.html",
-    "explorar/rendimentos.html", "explorar/bens.html", "explorar/dividas.html", "explorar/estados.html", "explorar/dados.html"
+    "explorar/rendimentos.html", "explorar/bens.html", "explorar/dividas.html", "explorar/estados.html", "explorar/dados.html",
+    "fontes/index.html"
   ];
   const vistos = new Map();
   for (const origem of origens) {
