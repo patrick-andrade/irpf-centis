@@ -92,8 +92,11 @@ Os valores do Gráfico 1 não estão no texto, só no gráfico.
   diretamente.
 - **Denominador das participações.** A renda disponível das famílias, não a
   renda dos declarantes.
-- **Taxas por centil de declarantes.** Comparáveis com as do irpf-centis desde
-  que a fórmula seja a mesma: o Gráfico 1 corresponde à taxa principal e o
-  Gráfico 2, à variante com IRPJ/CSLL.
+- **Taxas por centil de declarantes.** O Gráfico 1 usa a mesma fórmula da taxa
+  principal do irpf-centis (método da Fazenda). O Gráfico 2 soma IRPJ/CSLL com
+  repasse de 50% e de 100% da carga das empresas; a variante com IRPJ/CSLL do
+  irpf-centis atribui aos dividendos uma alíquota efetiva média de cerca de 17%
+  sobre o lucro (Gobetti, 2025), e por isso só é comparável em ordem de
+  grandeza.
 
 [Voltar a Fontes e literatura](index.qmd)
